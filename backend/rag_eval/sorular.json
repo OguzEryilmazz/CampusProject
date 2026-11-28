@@ -1,0 +1,378 @@
+[
+ {
+  "soru": "final sınavına girebilmem için derslere en az yüzde kaç katılmam lazım",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 28"
+   }
+  ]
+ },
+ {
+  "soru": "ders başarı notu nasıl hesaplanıyor, vizenin ve finalin etkisi yüzde kaç",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 35"
+   }
+  ]
+ },
+ {
+  "soru": "C3 harf notu kaç puana denk geliyor",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 35"
+   }
+  ]
+ },
+ {
+  "soru": "mezun olabilmek için genel not ortalamam en az kaç olmalı",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 41"
+   }
+  ]
+ },
+ {
+  "soru": "4 yıllık lisans programını en fazla kaç yılda bitirebilirim",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 12"
+   }
+  ]
+ },
+ {
+  "soru": "ara sınavına giremedim, mazeret sınavı hakkım var mı",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 31"
+   },
+   {
+    "baslik": "Haklı ve Geçerli Mazeretler"
+   }
+  ]
+ },
+ {
+  "soru": "bütünleme sınavına kimler girebilir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 29"
+   }
+  ]
+ },
+ {
+  "soru": "mezuniyete üç ders sınavı nedir kimler girebilir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 33"
+   }
+  ]
+ },
+ {
+  "soru": "kayıt dondurma en fazla kaç dönem yapılabilir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 44"
+   }
+  ]
+ },
+ {
+  "soru": "bir dönemde en fazla kaç AKTS ders alabilirim",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 23"
+   }
+  ]
+ },
+ {
+  "soru": "tek ders sınavı hakkı hala var mı",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 30"
+   }
+  ]
+ },
+ {
+  "soru": "GANO nasıl hesaplanıyor",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 36"
+   }
+  ]
+ },
+ {
+  "soru": "F aldığım dersi tekrar almak zorunda mıyım",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 39"
+   }
+  ]
+ },
+ {
+  "soru": "sınavda kopya çekersem ne olur",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 26"
+   },
+   {
+    "baslik": "Sınav İlkeleri"
+   }
+  ]
+ },
+ {
+  "soru": "sağlık raporu aldım, mazeret sınavı için kaç iş günü içinde başvurmam gerekiyor",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Haklı ve Geçerli Mazeretler"
+   }
+  ]
+ },
+ {
+  "soru": "kayıt dondurma başvurusu en geç ne zaman yapılmalı",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Haklı ve Geçerli Mazeretler"
+   }
+  ]
+ },
+ {
+  "soru": "çift anadal yapmak için ortalamam kaç olmalı",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Çift Anadal Yönergesi",
+    "madde": "Madde 7"
+   }
+  ]
+ },
+ {
+  "soru": "yandal programı için kaç AKTS ders almam gerekir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yandal Yönergesi",
+    "madde": "Madde 11"
+   }
+  ]
+ },
+ {
+  "soru": "yaz okulunda en fazla kaç ders alabilirim",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yaz Öğretimi Yönetmeliği",
+    "madde": "MADDE 9"
+   }
+  ]
+ },
+ {
+  "soru": "hazırlık sınıfında devamsızlık sınırı yüzde kaç",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yabancı Dil Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 10"
+   }
+  ]
+ },
+ {
+  "soru": "yatay geçiş için not ortalamam en az kaç olmalı",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yatay Geçiş İlkeleri"
+   }
+  ]
+ },
+ {
+  "soru": "üstün başarı öğrencisi sayılmak için ortalama kaç olmalı",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Üstün Başarı, Çok Üstün Başarı"
+   },
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 42"
+   }
+  ]
+ },
+ {
+  "soru": "akademik danışmanım ders kaydıma nasıl onay verir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Akademik Danışmanlık Yönergesi",
+    "madde": "Madde 6"
+   }
+  ]
+ },
+ {
+  "soru": "2026-2027 güz dönemi final sınavları hangi tarihlerde",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "2026-2027 Eğitim-Öğretim Yılı Akademik Takvimi"
+   }
+  ]
+ },
+ {
+  "soru": "sınava 15 dakika geç kalırsam girebilir miyim",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Sınav İlkeleri"
+   }
+  ]
+ },
+ {
+  "soru": "sosyal transkript için nasıl başvurulur",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Sosyal Transkript Yönergesi",
+    "madde": "MADDE 6"
+   }
+  ]
+ },
+ {
+  "soru": "diplomamı kaybettim, yeniden almak için ne yapmalıyım",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Diploma ve Diğer Resmî Belgelerin",
+    "madde": "Madde 25"
+   }
+  ]
+ },
+ {
+  "soru": "Yazılım Mühendisliği mezuniyet için kaç AKTS gerekiyor",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yazılım Mühendisliği programı – Mezuniyet Koşulları"
+   }
+  ]
+ },
+ {
+  "soru": "Yapay Zeka ve Veri Mühendisliği'ne kayıt şartları neler",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yapay Zeka Ve Veri Mühendisliği programı – Kayıt ve Kabul"
+   }
+  ]
+ },
+ {
+  "soru": "bilgisayar mühendisliği (türkçe) mezuniyet koşulları nelerdir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Bilgisayar Mühendisliği programı – Mezuniyet Koşulları"
+   }
+  ]
+ },
+ {
+  "soru": "yarın ankara'da hava nasıl olacak",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "en iyi pizza tarifi nedir",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "bitcoin fiyatı ne kadar",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "dün akşamki maç kaç kaç bitti",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "python'da liste nasıl sıralanır",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "istanbul'a otobüs bileti almak istiyorum",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "en iyi telefon hangisi 2026",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "mars'ta yaşam var mı",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "yemekhane hafta sonu açık mı",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ },
+ {
+  "soru": "yurt başvurusu ne zaman yapılır",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ },
+ {
+  "soru": "kampüste otopark ücreti ne kadar",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ },
+ {
+  "soru": "mezuniyet töreni ne zaman yapılacak",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ },
+ {
+  "soru": "kütüphane kaçta kapanıyor",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ },
+ {
+  "soru": "yazılım mühendisliği taban puanı kaç",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ },
+ {
+  "soru": "yazılım mühendisliği bölüm başkanı kim",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ }
+]

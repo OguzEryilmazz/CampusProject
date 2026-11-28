@@ -1,0 +1,120 @@
+[
+ {
+  "soru": "devamsızlık yüzünden finale girmemem için ne kadar derse gelmeliyim",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+    "madde": "MADDE 28"
+   }
+  ]
+ },
+ {
+  "soru": "yakınım vefat etti sınava giremedim mazeretim kabul edilir mi",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Haklı ve Geçerli Mazeretler"
+   }
+  ]
+ },
+ {
+  "soru": "çift anadal başvurusu kaçıncı yarıyılda yapılır",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Çift Anadal Yönergesi",
+    "madde": "Madde 7"
+   }
+  ]
+ },
+ {
+  "soru": "yaz okulunda ders açılması için kaç kişi lazım",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yaz Öğretimi Yönetmeliği",
+    "madde": "MADDE 8"
+   }
+  ]
+ },
+ {
+  "soru": "bahar yarıyılında dersler ne zaman başlıyor",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "2026-2027 Eğitim-Öğretim Yılı Akademik Takvimi"
+   }
+  ]
+ },
+ {
+  "soru": "yazılım mühendisliği mezunları nerede çalışabilir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yazılım Mühendisliği programı – Mezunların İstihdam"
+   }
+  ]
+ },
+ {
+  "soru": "inşaat mühendisliği 8. yarıyılda hangi dersler var",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "İnşaat Mühendisliği müfredatı (2026 - 2027) – 8. yarıyıl"
+   }
+  ]
+ },
+ {
+  "soru": "Yazılım Mühendisliği 1. sınıf güz dersleri neler",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Yazılım Mühendisliği müfredatı (2026 - 2027) – 1. yarıyıl"
+   }
+  ]
+ },
+ {
+  "soru": "mikro yeterlik sertifikası nedir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Mikro Yeterlik Sertifikası Yönergesi"
+   }
+  ]
+ },
+ {
+  "soru": "bağıl değerlendirmede harf notları nasıl belirlenir",
+  "tur": "ilgili",
+  "beklenen": [
+   {
+    "baslik": "Bağıl Değerlendirme Bilgi Notu"
+   }
+  ]
+ },
+ {
+  "soru": "ankara'nın nüfusu kaç",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "kahve nasıl demlenir",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "en iyi film önerisi",
+  "tur": "alakasiz",
+  "grup": "tamamen_alakasiz"
+ },
+ {
+  "soru": "kampüste wifi şifresi nedir",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ },
+ {
+  "soru": "öğrenci kimliğimi kaybettim nereden yenileyebilirim",
+  "tur": "alakasiz",
+  "grup": "alan_ici_yok"
+ }
+]
