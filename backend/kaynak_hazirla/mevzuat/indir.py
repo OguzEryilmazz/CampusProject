@@ -67,7 +67,13 @@ def main(argv=None, backend=None, kaynaklar=None, getir=indir):
             continue
         yol.write_bytes(veri)
         uyari = ""
-        if sayfa and karakter / sayfa < MIN_KARAKTER_SAYFA:
+        metin_yolu = hedef / f"{ad}.txt"
+        if sayfa and karakter / sayfa < MIN_KARAKTER_SAYFA and metin_yolu.is_file():
+            # taranmış PDF: yanındaki OCR ile hazırlanmış ve elle denetlenmiş .txt kullanılır
+            config.append({"dosya": metin_yolu.relative_to(kok).as_posix(), "baslik": baslik, "tur": tur,
+                           "roller": [], "fakulte": None, "kaynak_url": adres})
+            uyari = "  (taranmış PDF: hazır .txt kullanıldı)"
+        elif sayfa and karakter / sayfa < MIN_KARAKTER_SAYFA:
             uyari = "  UYARI: az metin çıktı, taranmış PDF olabilir (RAG'a girmez)"
             sorunlar.append(f"{baslik}: az metin ({karakter} karakter, {sayfa} sayfa)")
         else:

@@ -63,3 +63,13 @@ def test_indir_basarili_bozuk_ve_taranmis_ayrilir(tmp_path):
     assert config[0]["roller"] == [] and config[0]["fakulte"] is None and config[0]["kaynak_url"] == "https://x/iyi.pdf"
     assert (tmp_path / config[0]["dosya"]).is_file()
     assert not (tmp_path / "data" / "kaynaklar" / "html.pdf").exists()
+
+
+def test_taranmis_pdf_icin_hazir_txt_kullanilir(tmp_path):
+    (tmp_path / "data" / "kaynaklar").mkdir(parents=True)
+    (tmp_path / "data" / "kaynaklar" / "tara.txt").write_text("OCR ile hazırlanmış metin", encoding="utf-8")
+    kaynaklar = [("tara", "Taranmış Belge", "ilke", "https://x/tara.pdf")]
+    kod = indir.main(["--backend", str(tmp_path), "--bekleme", "0"], kaynaklar=kaynaklar,
+                     getir=lambda a: bos_pdf())
+    config = json.loads((tmp_path / "data" / "kaynaklar.json").read_text(encoding="utf-8"))
+    assert kod == 0 and config[0]["dosya"] == "data/kaynaklar/tara.txt" and config[0]["kaynak_url"] == "https://x/tara.pdf"

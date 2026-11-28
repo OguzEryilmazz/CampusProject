@@ -104,6 +104,22 @@
     "kaynak_url": "https://oidb.ankara.edu.tr/wp-content/uploads/sites/91/2022/02/On-Lisans-Lisans-Sinav-Ilkeleri-son.pdf"
   },
   {
+    "dosya": "data/kaynaklar/hakli-gecerli-mazeretler.txt",
+    "baslik": "Haklı ve Geçerli Mazeretler",
+    "tur": "ilke",
+    "roller": [],
+    "fakulte": null,
+    "kaynak_url": "https://oidb.ankara.edu.tr/wp-content/uploads/sites/91/2022/10/HakliveGecerliMazeretler.pdf"
+  },
+  {
+    "dosya": "data/kaynaklar/ogrenci-haklari-sorumluluklari.txt",
+    "baslik": "Öğrenci Hakları ve Sorumlulukları",
+    "tur": "ilke",
+    "roller": [],
+    "fakulte": null,
+    "kaynak_url": "https://oidb.ankara.edu.tr/wp-content/uploads/sites/91/2019/04/%C3%B6%C4%9Frenci-haklar%C4%B1.pdf"
+  },
+  {
     "dosya": "data/kaynaklar/bagil-degerlendirme.pdf",
     "baslik": "Bağıl Değerlendirme Bilgi Notu",
     "tur": "ilke",
