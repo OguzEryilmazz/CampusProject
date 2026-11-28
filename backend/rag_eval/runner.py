@@ -71,7 +71,8 @@ def main():
     db = Db(url, key)
 
     async def search_fn(soru, rol, fakulte, k):
-        return await search(db, embedder, soru, rol or a.rol, fakulte if fakulte is not None else a.fakulte, k)
+        return await search(db, embedder, soru, rol or a.rol, fakulte if fakulte is not None else a.fakulte, k,
+                            min_skor=0)   # eşik süzmesi kapalı: ham skorlar ölçülür
 
     print(f"{len(sorular)} soru, vektörleme: {embedder.model_id}")
     records = asyncio.run(run_eval(sorular, search_fn, a.k, a.bekleme))

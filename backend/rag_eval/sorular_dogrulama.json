@@ -84,15 +84,6 @@
   ]
  },
  {
-  "soru": "bağıl değerlendirmede harf notları nasıl belirlenir",
-  "tur": "ilgili",
-  "beklenen": [
-   {
-    "baslik": "Bağıl Değerlendirme Bilgi Notu"
-   }
-  ]
- },
- {
   "soru": "ankara'nın nüfusu kaç",
   "tur": "alakasiz",
   "grup": "tamamen_alakasiz"

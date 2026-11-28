@@ -103,3 +103,22 @@ def test_endpoint_dogrulama(client):
 def test_embedder_yoksa_503(client, monkeypatch):
     monkeypatch.setitem(main.state, "embedder", None)
     assert client.get("/rag/search", params={"q": "mazeret"}, headers=H).status_code == 503
+
+class OlculmusEmb(FakeEmb):
+    model_id = "gemini:gemini-embedding-001@1536"
+
+
+async def test_olculmus_modelde_esigin_altindaki_parcalar_atilir():
+    from app.rag.search import SKOR_ESIKLERI
+    esik = SKOR_ESIKLERI["gemini:gemini-embedding-001@1536"]
+    alti, ustu = dict(ROW, score=esik - 0.01), dict(ROW, score=esik + 0.01, madde="Madde 9")
+    db = FakeDb([ustu, alti])
+    sonuc = await search(db, OlculmusEmb(), "soru", "ogrenci", None)
+    assert [h["madde"] for h in sonuc] == ["Madde 9"]
+    assert await search(FakeDb([alti]), OlculmusEmb(), "soru", "ogrenci", None) == []   # hepsi altında: boş liste
+
+
+async def test_min_skor_sifir_suzmeyi_kapatir_ve_olculmemis_modelde_suzme_yok():
+    dusuk = dict(ROW, score=0.10)
+    assert len(await search(FakeDb([dusuk]), OlculmusEmb(), "soru", "ogrenci", None, min_skor=0)) == 1
+    assert len(await search(FakeDb([dusuk]), FakeEmb(), "soru", "ogrenci", None)) == 1   # model_id yok -> süzme yok

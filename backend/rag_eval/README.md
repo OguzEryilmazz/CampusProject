@@ -64,3 +64,10 @@ listesi, parçalamayı ve kaynak kalitesini iyileştirmek için en iyi ipucudur.
 ## Testler
 
 `python -m pytest tests/test_rag_eval.py` (ağ gerektirmez, sahte arama kullanır).
+
+## Eşik uygulamada nerede
+
+`app/rag/search.py` içindeki `SKOR_ESIKLERI` sözlüğü, **modele özel** ölçülmüş eşiği tutar (şu an `gemini:gemini-embedding-001@1536` = 0.726,
+29 Kasım 2026 raporundaki güvenli eşik). `search()` bu eşiğin altındaki parçaları atar; hiçbiri geçmezse boş liste döner ve çağıran
+"kaynakta bulamadım" demelidir. Ölçülmemiş modelde süzme yapılmaz ve log'a uyarı düşer. `rag_eval.runner` ham skorları ölçmek için
+`min_skor=0` ile arar. Sağlayıcı, model, boyut, parçalama ya da kaynak seti değişince ölçümü yeniden yap ve sözlüğü güncelle.
