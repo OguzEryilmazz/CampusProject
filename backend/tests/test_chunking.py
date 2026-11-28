@@ -44,3 +44,24 @@ def test_bosluk_ve_bos_metin():
 def test_noktalamasiz_dev_metin_sonsuz_donguye_girmez():
     p = chunk_text("a" * 5000, "X")
     assert len(p) >= 4 and all(len(x["icerik"]) <= MAX_CHARS + 20 for x in p)
+
+def test_madde_basligi_sonraki_maddeye_tasinir():
+    from app.rag.chunking import chunk_text
+    metin = ("MADDE 29 - (1) Bütünleme sınavına ilişkin esaslar şunlardır.\n"
+             "Tek ders sınavı\n"
+             "MADDE 30 - ( Mülga:RG-28/03/2026-33207)\n"
+             "Mazeret sınavı\n"
+             "MADDE 31 - (1) Ara sınav için mazeret kabul edilir.\n"
+             "(Değişik: RG-25/10/2018- 30576) Final sınavları\n"
+             "MADDE 32 - (1) Final sınavı.")
+    p = {c["madde"]: c["icerik"] for c in chunk_text(metin, "Yönetmelik")}
+    assert "Tek ders sınavı" in p["MADDE 30"] and "Tek ders sınavı" not in p["MADDE 29"]
+    assert "Mazeret sınavı" in p["MADDE 31"] and "Mazeret sınavı" not in p["MADDE 30"]
+    assert "Final sınavları" in p["MADDE 32"] and "Final sınavları" not in p["MADDE 31"]
+
+
+def test_madde_sonundaki_normal_cumle_basliga_cevrilmez():
+    from app.rag.chunking import chunk_text
+    metin = ("MADDE 1 - (1) Birinci fıkra.\n(2) İkinci fıkra burada biter.\nMADDE 2 - (1) Başka madde.")
+    p = {c["madde"]: c["icerik"] for c in chunk_text(metin, "Y")}
+    assert "İkinci fıkra burada biter." in p["MADDE 1"] and "İkinci fıkra" not in p["MADDE 2"]

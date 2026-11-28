@@ -4,7 +4,32 @@ import re
 MAX_CHARS = 1200   # bir parçanın yaklaşık üst sınırı
 OVERLAP = 150      # uzun maddeler bölünürken parçalar arası örtüşme
 
+CHUNKER_VERSION = 2   # parçalama kuralı değişince artır: ingest.py hash'ine girer, kaynaklar yeniden yazılır
+
 MADDE_RE = re.compile(r"(?m)^[ \t]*((?:(?:GEÇİCİ|Geçici)\s+)?(?:MADDE|Madde)\s+\d+)\s*[-–—]")
+
+
+_BASLIK_BASI = re.compile(r"^(?:\(Değişik[^)]*\)\s*)?[A-ZÇĞİÖŞÜ]")
+
+
+def _sondaki_basliklar(seg, en_cok=3):
+    """Maddenin sonuna yapışmış, bir sonraki maddenin başlığı olan satırları ayırır.
+
+    Yönetmelik PDF'lerinde madde başlığı ('Mazeret sınavı', 'Tek ders sınavı') MADDE satırından ÖNCE gelir;
+    bu yüzden başlık önceki maddenin parçasına düşer ve asıl maddeden kopar. Kısa, büyük harfle başlayan,
+    cümle sonu noktalaması olmayan son satırlar başlık sayılır. (kalan_metin, [başlık satırları]) döner."""
+    satirlar = seg.rstrip().split("\n")
+    bas = []
+    while satirlar and len(bas) < en_cok:
+        l = satirlar[-1].strip()
+        if (not l or len(l) > 80 or l.isdigit() or l[-1] in ".;:,)" and not l.startswith("(Değişik")
+                or not _BASLIK_BASI.match(l)):
+            break
+        bas.insert(0, l)
+        satirlar.pop()
+    if len(satirlar) < 1:      # maddenin kendisi tamamen başlık gibi görünüyorsa dokunma
+        return seg, []
+    return "\n".join(satirlar).rstrip(), bas
 
 
 def normalize(text):
@@ -60,9 +85,17 @@ def chunk_text(text, baslik):
     if len(hits) >= 2:
         if text[:hits[0].start()].strip():
             segments.append((None, text[:hits[0].start()].strip()))
+        bekleyen = []   # bir önceki maddenin sonundan alınan, bu maddeye ait başlıklar
         for i, m in enumerate(hits):
             end = hits[i + 1].start() if i + 1 < len(hits) else len(text)
-            segments.append((re.sub(r"\s+", " ", m.group(1)).strip(), text[m.start():end].strip()))
+            govde = text[m.start():end].strip()
+            sonraki = []
+            if i + 1 < len(hits):
+                govde, sonraki = _sondaki_basliklar(govde)
+            if bekleyen:
+                govde = "\n".join(bekleyen) + "\n" + govde
+            segments.append((re.sub(r"\s+", " ", m.group(1)).strip(), govde))
+            bekleyen = sonraki
     else:
         segments.append((None, text))
 

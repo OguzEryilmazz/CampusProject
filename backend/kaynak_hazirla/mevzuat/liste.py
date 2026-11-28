@@ -2,7 +2,9 @@
 
 Kaynak: https://oidb.ankara.edu.tr/dosyalar/ (28 Kasım 2026'da sayfadaki bağlantılardan seçildi).
 Seçim ölçütü: öğrencinin sorabileceği, güncel, metin olarak okunabilen PDF'ler. Forma, personel kılavuzuna,
-eski yıla ve başka kitleye (lisansüstü, konservatuvar) ait olanlar bilerek yok.
+eski yıla ve başka kitleye (lisansüstü, konservatuvar, personel) ait olanlar bilerek yok.
+Bağıl Değerlendirme Bilgi Notu personelin not girişi kılavuzu olduğu için rag_eval raporunda yönetmelikten önce
+geldi (C3 sorusu); 29 Kasım 2026'da çıkarıldı.
 """
 OIDB = "https://oidb.ankara.edu.tr/wp-content/uploads/sites/91"
 
@@ -40,8 +42,6 @@ KAYNAKLAR = [
      f"{OIDB}/2022/10/HakliveGecerliMazeretler.pdf"),
     ("ogrenci-haklari-sorumluluklari", "Öğrenci Hakları ve Sorumlulukları", "ilke",
      f"{OIDB}/2019/04/%C3%B6%C4%9Frenci-haklar%C4%B1.pdf"),
-    ("bagil-degerlendirme", "Bağıl Değerlendirme Bilgi Notu", "ilke",
-     "https://oidb.ankara.edu.tr/files/2014/01/Ba%C4%9F%C4%B1l-De%C4%9Ferlendirme.pdf"),
     ("akademik-takvim-2026-2027", "2026-2027 Eğitim-Öğretim Yılı Akademik Takvimi", "akademik_takvim",
      f"{OIDB}/2026/06/2026-2027_Yili_Akademik_Takvimi-SON.pdf"),
 ]

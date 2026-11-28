@@ -12,7 +12,7 @@ import os
 from html.parser import HTMLParser
 from pathlib import Path
 
-from .chunking import chunk_text
+from .chunking import CHUNKER_VERSION, chunk_text
 
 log = logging.getLogger("ingest")
 _BLOCK = {"p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "table", "section", "article"}
@@ -71,6 +71,7 @@ async def ingest_source(db, embedder, entry, base_dir="."):
         "baslik": entry["baslik"], "tur": entry.get("tur", "duyuru"),
         "roller": sorted(entry.get("roller", [])), "fakulte": entry.get("fakulte"),
         "kaynak_url": entry.get("kaynak_url"), "yayin_tarihi": entry.get("yayin_tarihi"),
+        "chunker": CHUNKER_VERSION,
         "embedder": getattr(embedder, "model_id", ""),   # sağlayıcı/model değişirse yeniden vektörlenir
     }
     digest = hashlib.sha256(json.dumps({"t": text, "m": meta}, sort_keys=True).encode()).hexdigest()

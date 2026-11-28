@@ -120,14 +120,6 @@
     "kaynak_url": "https://oidb.ankara.edu.tr/wp-content/uploads/sites/91/2019/04/%C3%B6%C4%9Frenci-haklar%C4%B1.pdf"
   },
   {
-    "dosya": "data/kaynaklar/bagil-degerlendirme.pdf",
-    "baslik": "Bağıl Değerlendirme Bilgi Notu",
-    "tur": "ilke",
-    "roller": [],
-    "fakulte": null,
-    "kaynak_url": "https://oidb.ankara.edu.tr/files/2014/01/Ba%C4%9F%C4%B1l-De%C4%9Ferlendirme.pdf"
-  },
-  {
     "dosya": "data/kaynaklar/akademik-takvim-2026-2027.pdf",
     "baslik": "2026-2027 Eğitim-Öğretim Yılı Akademik Takvimi",
     "tur": "akademik_takvim",
