@@ -71,3 +71,12 @@ listesi, parçalamayı ve kaynak kalitesini iyileştirmek için en iyi ipucudur.
 29 Kasım 2026 raporundaki güvenli eşik). `search()` bu eşiğin altındaki parçaları atar; hiçbiri geçmezse boş liste döner ve çağıran
 "kaynakta bulamadım" demelidir. Ölçülmemiş modelde süzme yapılmaz ve log'a uyarı düşer. `rag_eval.runner` ham skorları ölçmek için
 `min_skor=0` ile arar. Sağlayıcı, model, boyut, parçalama ya da kaynak seti değişince ölçümü yeniden yap ve sözlüğü güncelle.
+
+### Gri bölge (iki katmanlı eşik)
+
+`GRI_BOLGE_ALT` (şu an 0.65) kesin eşik (0.726) ile arasındaki parçaları atmaz, `"dusuk_guven": true` ile döndürür; çağıran bunları
+"emin değilim, en yakın kaynak şu" diye sunmalıdır. 0.65'in altı atılır (boş liste = "bulamadım"). Gerekçe: günlük dilde yazılmış
+sorularda (`sorular_gunluk.json`) doğru parçalar 0.662'ye kadar indi, tek eşik bunların yaklaşık yarısını reddediyordu. Alt sınır
+küçük bir örnekten seçildi (18 ilgili, 6 alakasız); gerçek kullanımla daha çok soru toplanınca yeniden ölç. Her parçada `dusuk_guven`
+alanı vardır; `min_skor` verilirse tek eşik uygulanır ve alan hep `false` olur.
+

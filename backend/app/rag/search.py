@@ -11,6 +11,14 @@ log = logging.getLogger("rag.search")
 SKOR_ESIKLERI = {
     "gemini:gemini-embedding-001@1536": 0.726,
 }
+# Gri bölge alt sınırı: kesin eşiğin altında ama buna eşit/üstü parçalar "düşük güven" işaretiyle döner
+# (çağıran "emin değilim, en yakın kaynak şu" diyebilir); bunun altı atılır. Gerçek kullanıcı dilinde yazılmış
+# 18 ilgili soruda doğru parçalar 0.662'ye kadar indi (medyan 0.732), yani kesin eşik günlük dilin yaklaşık
+# yarısını reddediyordu. Alakasızlar: tamamen alakasız en çok 0.640, alan içinde olup kaynakta olmayan
+# sorular en çok 0.707: bunlar gri bölgeye düşer ve düşük güvenle sunulur, kesin cevap gibi sunulmaz.
+GRI_BOLGE_ALT = {
+    "gemini:gemini-embedding-001@1536": 0.65,
+}
 _uyarildi = set()
 
 
@@ -25,6 +33,10 @@ def esik_for(embedder):
     return esik
 
 
+def gri_alt_for(embedder):
+    return GRI_BOLGE_ALT.get(getattr(embedder, "model_id", ""))
+
+
 async def search(db, embedder, query, rol, fakulte, k=5, min_skor=None):
     """Kullanıcının rolüne ve fakültesine uygun parçaları arar.
 
@@ -33,7 +45,10 @@ async def search(db, embedder, query, rol, fakulte, k=5, min_skor=None):
 
     min_skor: bunun altındaki parçalar atılır. None ise modele özel ölçülmüş eşik kullanılır
     (bkz. SKOR_ESIKLERI); 0 verilirse süzme yapılmaz (rag_eval ham skorları ölçmek için bunu kullanır).
-    Hiçbir parça eşiği geçmezse boş liste döner: çağıran "kaynakta bulamadım" demelidir.
+    Her parçada "dusuk_guven" alanı vardır: skor kesin eşiğin (SKOR_ESIKLERI) altında ama gri bölge alt
+    sınırının (GRI_BOLGE_ALT) üstündeyse True; çağıran bunu "emin değilim, en yakın kaynak" diye sunmalıdır.
+    Alt sınırın altındaki parçalar atılır; hiçbiri kalmazsa boş liste döner: çağıran "kaynakta bulamadım" demelidir.
+    min_skor verilirse tek eşik uygulanır ve gri bölge yoktur (dusuk_guven hep False).
     """
     query = (query or "").strip()
     if not query:
@@ -42,9 +57,15 @@ async def search(db, embedder, query, rol, fakulte, k=5, min_skor=None):
     rows = await db.match_chunks(vec, k, rol, fakulte)
     out = [{
         "icerik": r["icerik"], "baslik": r["baslik"], "madde": r.get("madde"),
-        "kaynak_url": r.get("kaynak_url"), "score": round(float(r["score"]), 4),
+        "kaynak_url": r.get("kaynak_url"), "score": round(float(r["score"]), 4), "dusuk_guven": False,
     } for r in rows]
-    esik = esik_for(embedder) if min_skor is None else min_skor
-    if esik:
-        out = [h for h in out if h["score"] >= esik]
+    if min_skor is not None:
+        return [h for h in out if h["score"] >= min_skor] if min_skor else out
+    esik = esik_for(embedder)
+    if not esik:
+        return out
+    alt = min(gri_alt_for(embedder) or esik, esik)
+    out = [h for h in out if h["score"] >= alt]
+    for h in out:
+        h["dusuk_guven"] = h["score"] < esik
     return out

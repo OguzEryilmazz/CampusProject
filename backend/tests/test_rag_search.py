@@ -38,7 +38,7 @@ async def test_arama_rol_ve_fakulteyi_veritabanina_iletir():
     assert db.cagri == [([1.0, 0.0], 3, "akademisyen", "Mühendislik")]
     assert FakeEmb.kinds[-1] == "query"          # arama metni sorgu olarak vektörlenir
     assert sonuc == [{"icerik": ROW["icerik"], "baslik": "Yönetmelik", "madde": "Madde 2",
-                      "kaynak_url": "https://x.edu.tr/y", "score": 0.8321}]
+                      "kaynak_url": "https://x.edu.tr/y", "score": 0.8321, "dusuk_guven": False}]
 
 
 async def test_bos_sorgu_aramaz():
@@ -114,8 +114,22 @@ async def test_olculmus_modelde_esigin_altindaki_parcalar_atilir():
     alti, ustu = dict(ROW, score=esik - 0.01), dict(ROW, score=esik + 0.01, madde="Madde 9")
     db = FakeDb([ustu, alti])
     sonuc = await search(db, OlculmusEmb(), "soru", "ogrenci", None)
-    assert [h["madde"] for h in sonuc] == ["Madde 9"]
-    assert await search(FakeDb([alti]), OlculmusEmb(), "soru", "ogrenci", None) == []   # hepsi altında: boş liste
+    assert [h["madde"] for h in sonuc] == ["Madde 9", ROW["madde"]]   # kesinin altı gri bölgede kalır
+    assert [h["dusuk_guven"] for h in sonuc] == [False, True]
+
+
+async def test_gri_bolgenin_altindaki_parcalar_atilir():
+    from app.rag.search import GRI_BOLGE_ALT
+    alt = GRI_BOLGE_ALT["gemini:gemini-embedding-001@1536"]
+    cok_dusuk = dict(ROW, score=alt - 0.01)
+    assert await search(FakeDb([cok_dusuk]), OlculmusEmb(), "soru", "ogrenci", None) == []   # hepsi altında: boş liste
+
+
+async def test_min_skor_verilirse_tek_esik_ve_gri_bolge_yok():
+    orta = dict(ROW, score=0.70)
+    assert await search(FakeDb([orta]), OlculmusEmb(), "soru", "ogrenci", None, min_skor=0.726) == []
+    sonuc = await search(FakeDb([orta]), OlculmusEmb(), "soru", "ogrenci", None, min_skor=0.69)
+    assert len(sonuc) == 1 and sonuc[0]["dusuk_guven"] is False
 
 
 async def test_min_skor_sifir_suzmeyi_kapatir_ve_olculmemis_modelde_suzme_yok():
