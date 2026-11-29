@@ -1,0 +1,218 @@
+[
+  {
+    "soru": "hocam derslere gitmezsem finalden alırlar mı",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 28"
+      }
+    ]
+  },
+  {
+    "soru": "vize finalin kaç puan sayılıyo",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 35"
+      }
+    ]
+  },
+  {
+    "soru": "dc ile geçilir mi",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 35"
+      }
+    ]
+  },
+  {
+    "soru": "ortalamam kaç olursa mezun olurum",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 41"
+      }
+    ]
+  },
+  {
+    "soru": "okulu kaç senede bitirmem lazım yoksa atılır mıyım",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 12"
+      }
+    ]
+  },
+  {
+    "soru": "vizeye girmedim hastaydım telafi var mı",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 31"
+      },
+      {
+        "baslik": "Haklı ve Geçerli Mazeretler"
+      }
+    ]
+  },
+  {
+    "soru": "rapor aldım ne zamana kadar dilekçe vermem lazım",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Haklı ve Geçerli Mazeretler"
+      }
+    ]
+  },
+  {
+    "soru": "dönem açtırmak istiyorum en fazla kaç dönem donar",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 44"
+      }
+    ]
+  },
+  {
+    "soru": "bir dönemde kaç kredi alabiliyoruz",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 23"
+      }
+    ]
+  },
+  {
+    "soru": "f aldım dersi yeniden mi alacağım",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 39"
+      }
+    ]
+  },
+  {
+    "soru": "sınavda telefonum çaldı kopya sayılır mı",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ön Lisans ve Lisans Eğitim-Öğretim Yönetmeliği",
+        "madde": "MADDE 26"
+      },
+      {
+        "baslik": "Ankara Üniversitesi Ön Lisans/Lisans Sınav İlkeleri"
+      }
+    ]
+  },
+  {
+    "soru": "çift ana dal için not ortalaması kaç şart",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ankara Üniversitesi Çift Anadal Yönergesi",
+        "madde": "Madde 7"
+      }
+    ]
+  },
+  {
+    "soru": "yaz okulunda kaç ders alınır",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ankara Üniversitesi Yaz Öğretimi Yönetmeliği",
+        "madde": "MADDE 9"
+      }
+    ]
+  },
+  {
+    "soru": "yatay geçiş yapmak istiyorum ortalama şartı ne",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ankara Üniversitesi Yatay Geçiş İlkeleri (28.12.2023)"
+      },
+      {
+        "baslik": "Yükseköğretim Kurumlarında Önlisans ve Lisans Düzeyindeki Programlar Arasında Geçiş, Çift Anadal, Yan Dal ile Kurumlar Arası Kredi Transferi Yapılması Esaslarına İlişkin Yönetmelik",
+        "madde": "MADDE 11"
+      }
+    ]
+  },
+  {
+    "soru": "finaller ne zaman başlıyor bu dönem",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "2026-2027 Eğitim-Öğretim Yılı Akademik Takvimi"
+      }
+    ]
+  },
+  {
+    "soru": "diplomamı kaybettim ne yapacağım",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ankara Üniversitesi Diploma ve Diğer Resmî Belgelerin Düzenlenmesine İlişkin Yönerge",
+        "madde": "Madde 25"
+      }
+    ]
+  },
+  {
+    "soru": "danışman hocam kayıt onayını nasıl veriyor",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ankara Üniversitesi Akademik Danışmanlık Yönergesi",
+        "madde": "Madde 6"
+      }
+    ]
+  },
+  {
+    "soru": "sınava geç kaldım içeri alırlar mı",
+    "tur": "ilgili",
+    "beklenen": [
+      {
+        "baslik": "Ankara Üniversitesi Ön Lisans/Lisans Sınav İlkeleri"
+      }
+    ]
+  },
+  {
+    "soru": "staj yeri nereden buluyoruz",
+    "tur": "alakasiz",
+    "grup": "alan_ici_yok"
+  },
+  {
+    "soru": "hocalarımın ofis saatleri ne zaman",
+    "tur": "alakasiz",
+    "grup": "alan_ici_yok"
+  },
+  {
+    "soru": "burs başvurusu nasıl yapılır",
+    "tur": "alakasiz",
+    "grup": "alan_ici_yok"
+  },
+  {
+    "soru": "ankara üniversitesi gölbaşı kampüsüne nasıl giderim",
+    "tur": "alakasiz",
+    "grup": "alan_ici_yok"
+  },
+  {
+    "soru": "bu akşam ne yesem",
+    "tur": "alakasiz",
+    "grup": "tamamen_alakasiz"
+  },
+  {
+    "soru": "galatasaray kaçıncı sırada",
+    "tur": "alakasiz",
+    "grup": "tamamen_alakasiz"
+  }
+]
