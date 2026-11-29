@@ -49,6 +49,18 @@ def test_arama_uzun_metni_kirpar_ve_isaretler():
 def test_arama_bos_sonuc():
     c = shapers.arama({"sonuclar": []}, 5)
     assert c["toplam_kayit"] == 0 and c["sonuclar"] == []
+    assert "bulunamadı" in c["not"]
+
+
+def test_arama_dusuk_guven_iletilir_ve_nota_yansir():
+    kesin = {"icerik": "a", "baslik": "Y", "madde": "Madde 1", "score": 0.8, "dusuk_guven": False}
+    zayif = {"icerik": "b", "baslik": "Y", "madde": "Madde 2", "score": 0.7, "dusuk_guven": True}
+    c = shapers.arama({"sonuclar": [kesin, zayif]}, 5)
+    assert [s["dusuk_guven"] for s in c["sonuclar"]] == [False, True]
+    assert "Kesin bir kaynak bulamadım" not in c["not"]
+    c2 = shapers.arama({"sonuclar": [zayif]}, 5)
+    assert "Kesin bir kaynak bulamadım" in c2["not"]
+    assert shapers.arama({"sonuclar": [{"icerik": "x", "score": 0.8}]}, 5)["sonuclar"][0]["dusuk_guven"] is False   # alan yoksa kesin
 
 
 # ---- ders programı ----

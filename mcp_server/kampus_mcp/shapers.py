@@ -99,13 +99,21 @@ def arama(sonuc: dict, limit: int) -> dict:
             "icerik_kirpildi": kirpildi,
             "kaynak_url": h.get("kaynak_url"),
             "benzerlik": round(float(h.get("score", 0.0)), 3),
+            "dusuk_guven": bool(h.get("dusuk_guven", False)),
         })
+    if not hits:
+        nt = "Kaynakta bulunamadı. Kullanıcıya bulamadığını söyle, uydurma."
+    elif cikti and all(c["dusuk_guven"] for c in cikti):
+        nt = ("Hiçbir sonuç kesin eşleşme değil (dusuk_guven). Cevaba 'Kesin bir kaynak bulamadım, "
+              "en yakın olabilecek şu:' diye başla ve bilgiyi kesinmiş gibi sunma; soruyu karşılamıyorsa bunu söyle.")
+    else:
+        nt = ("dusuk_guven true olan sonuçları kesin kaynak gibi kullanma. Cevapta baslik ve madde ile "
+              "kaynağı belirt; süre, koşul ve istisnaları atlama. Sonuçlar soruyu karşılamıyorsa söyle, uydurma.")
     return {
         "toplam_kayit": len(hits),
         "sonuclar": cikti,
         "kesildi": len(hits) > len(secilen),
-        "not": "Benzerlik puanı mutlak güven değildir; 'kaynakta yok' eşiği henüz ayarlanmadı. "
-               "Sonuçlar soruyu karşılamıyorsa bunu kullanıcıya söyle, uydurma.",
+        "not": nt,
     }
 
 
