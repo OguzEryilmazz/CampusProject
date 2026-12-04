@@ -50,6 +50,10 @@ def favori_duraklar(duraklar: list[dict]) -> dict:
             "kampus_hat_filtresi_aktif": bool(d.get("filtre_aktif", False)),
         }
         govde.update(_arac_listesi(d.get("canli") or []))
+        if govde["kampus_hat_filtresi_aktif"] and govde["toplam_arac"] == 0 and not govde["veri_alinamadi"]:
+            govde["ipucu"] = ("Bu listede yalnızca kampüs hatları gösterilir. Kampüs hattı yaklaşmıyor, ancak "
+                              "durağa başka hatlar geliyor olabilir. Tüm hatları görmek için bu durak_no ile "
+                              "durak_yaklasan_araclar'ı çağır.")
         cikti.append(govde)
     return {"toplam_durak": len(cikti), "duraklar": cikti}
 
@@ -144,3 +148,29 @@ def ders_programi(items: list[dict], kapsam: str, now: datetime) -> dict:
         "ilk_ders_baslangic": _saat(dersler[0]["baslangic"]) if dersler else None,
         "dersler": [_ders(d) for d in dersler],
     }
+
+
+def _dk(v) -> int:
+    h, m = str(v).split(":")[:2]
+    return int(h) * 60 + int(m)
+
+
+def siradaki_ders(items: list[dict], now: datetime) -> dict:
+    """Şu an devam eden ders (varsa) ve bir sonraki ders. Bir haftalık programda bugünden başlayarak aranır."""
+    simdi_dk = now.hour * 60 + now.minute
+    bugun_no = now.isoweekday()
+    devam = None
+    for d in _siralli([i for i in items if i.get("gun") == bugun_no]):
+        b, e = _dk(d["baslangic"]), _dk(d["bitis"])
+        if b <= simdi_dk < e:
+            devam = {**_ders(d), "bitise_kalan_dakika": e - simdi_dk}
+    for offset in range(0, 8):
+        no = (bugun_no - 1 + offset) % 7 + 1
+        for d in _siralli([i for i in items if i.get("gun") == no]):
+            fark = offset * 1440 + _dk(d["baslangic"]) - simdi_dk
+            if fark > 0:
+                etiket = "bugun" if offset == 0 else "yarin" if offset == 1 else GUN_ADLARI[no]
+                return {"bulundu": True, "devam_eden_ders": devam, "siradaki_ders": {
+                    **_ders(d), "gun_adi": GUN_ADLARI[no], "gun_etiketi": etiket,
+                    "tarih": (now + timedelta(days=offset)).date().isoformat(), "kac_dakika_sonra": fark}}
+    return {"bulundu": False, "devam_eden_ders": devam, "siradaki_ders": None}

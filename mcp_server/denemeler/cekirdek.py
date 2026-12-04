@@ -19,7 +19,7 @@ GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", 
 AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
 
-def sistem_talimati(simdi: datetime) -> str:
+def sistem_talimati(simdi: datetime, sunucu_talimati: str = "") -> str:
     tarih = f"{simdi.day} {AYLAR[simdi.month - 1]} {simdi.year} {GUNLER[simdi.weekday()]}, saat {simdi:%H:%M}"
     return f"""Sen Ankara Üniversitesi Akıllı Kampüs Asistanı'sın. Öğrenci ve personele otobüs, ders programı ve okul dokümanları konusunda yardım edersin.
 Şu an: {tarih} (Türkiye saati).
@@ -32,7 +32,8 @@ Kurallar:
 - Bir araç hata gövdesi dönerse (hata: true) mesajı sade bir dille ilet. hata_kodu TOKEN_GECERSIZ ise kullanıcıdan yeniden giriş yapmasını iste.
 - Araçlar salt okurdur: bildirim ayarını, favori durağı ya da ders programını değiştiremezsin, bunu istenirse açıkça söyle.
 - Kampüs dışı konularda kısaca yalnızca kampüs konularında yardımcı olabildiğini söyle.
-- Kısa, net ve Türkçe yaz. Saatleri 24 saat biçiminde ver."""
+- Kısa, net ve Türkçe yaz. Saatleri 24 saat biçiminde ver.""" + (
+        f"\n\nAraç sunucusunun kullanım kuralları:\n{sunucu_talimati}" if sunucu_talimati else "")
 
 
 def deklarasyonlar(mcp_araclari: list[dict]) -> list[types.Tool]:
@@ -66,11 +67,11 @@ def _kes(sonuc: dict) -> dict:
 
 
 async def cevapla(mesaj: str, gecmis: list[types.Content], model, arac_istemcisi, araclar: list[types.Tool],
-                  simdi: datetime | None = None, olay=None) -> str:
+                  simdi: datetime | None = None, olay=None, sunucu_talimati: str = "") -> str:
     """Kullanıcı mesajına yanıt üretir. gecmis yerinde güncellenir (çok turlu sohbet için).
     olay(ad, args): isteğe bağlı, her araç çağrısında haber verir (sonuç değil, yalnızca ad ve argümanlar)."""
     config = types.GenerateContentConfig(
-        system_instruction=sistem_talimati(simdi or datetime.now(TZ)),
+        system_instruction=sistem_talimati(simdi or datetime.now(TZ), sunucu_talimati),
         tools=araclar,
         automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
     )
