@@ -21,7 +21,9 @@ MCP_PORT = int(os.environ.get("MCP_PORT", "8080"))
 MAX_ARAC = 10          # bir durak için döndürülen en fazla araç
 MAX_BILDIRIM = 20
 MAX_ARAMA_SONUCU = 8
-ICERIK_MAX_KARAKTER = 700
+# RAG parçası (backend/app/rag/chunking.py MAX_CHARS=1200 + başlık satırı) bundan kısa olmalı: aksi halde parçanın sonundaki
+# bilgi (örn. "5 iş günü içinde başvuru" süresi) modele ulaşmadan kırpılır. backend/tests/test_chunking.py bunu denetler.
+ICERIK_MAX_KARAKTER = 1500
 
 TZ = ZoneInfo("Europe/Istanbul")  # backend scheduler.py ile aynı; gun alanı isoweekday (1=Pzt … 7=Paz)
 

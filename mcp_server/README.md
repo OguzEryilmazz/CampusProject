@@ -32,7 +32,7 @@ Mobil uygulama ──▶ (sohbet ucu, planlandı) ──▶ LLM
 | `bildirimlerim_getir` | `limit` (1-20, varsayılan 5) | `GET /me/notifications` | Daha önce üretilmiş otobüs bildirimleri |
 | `dokuman_ara` | `sorgu` (3-300 karakter), `limit` (1-8) | `GET /rag/search` | Yönetmelik ve duyurularda kaynaklı arama |
 
-Hepsi salt okurdur, yan etkisi yoktur. Yanıtlar modelin bağlamına göre sadeleştirilir (ham metin alanları atılır, araç listeleri en fazla 10, doküman metni 700 karakterle sınırlanır). Kırpma olursa `kesildi: true` döner.
+Hepsi salt okurdur, yan etkisi yoktur. Yanıtlar modelin bağlamına göre sadeleştirilir (ham metin alanları atılır, araç listeleri en fazla 10, doküman metni 1500 karakterle sınırlanır (bir RAG parçasından uzun)). Kırpma olursa `kesildi: true` döner.
 
 Önemli davranışlar:
 - Otobüs verisi EGO'nun **resmi olmayan** servisinden gelir. `eski_veri: true` ise son geçerli veri gösteriliyordur.

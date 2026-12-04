@@ -65,3 +65,14 @@ def test_madde_sonundaki_normal_cumle_basliga_cevrilmez():
     metin = ("MADDE 1 - (1) Birinci fıkra.\n(2) İkinci fıkra burada biter.\nMADDE 2 - (1) Başka madde.")
     p = {c["madde"]: c["icerik"] for c in chunk_text(metin, "Y")}
     assert "İkinci fıkra burada biter." in p["MADDE 1"] and "İkinci fıkra" not in p["MADDE 2"]
+
+
+def test_mcp_icerik_siniri_parcadan_kisa_degil():
+    """MCP doküman metnini ICERIK_MAX_KARAKTER ile kırpar; sınır parçadan kısaysa sondaki bilgi (örn. başvuru süresi) kaybolur."""
+    import re
+    from pathlib import Path
+    from app.rag.chunking import MAX_CHARS
+    cfg = (Path(__file__).resolve().parents[2] / "mcp_server" / "kampus_mcp" / "config.py").read_text(encoding="utf-8")
+    sinir = int(re.search(r"^ICERIK_MAX_KARAKTER\s*=\s*(\d+)", cfg, re.M).group(1))
+    assert sinir >= MAX_CHARS + 250        # başlık satırı ve madde başlığı payı
+

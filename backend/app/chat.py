@@ -17,7 +17,7 @@ from google.genai import types
 
 TZ = ZoneInfo("Europe/Istanbul")
 MAX_TUR = 5
-SONUC_MAX_KARAKTER = 12000
+SONUC_MAX_KARAKTER = 20000   # 8 sonuç x 1500 karakter doküman metni sığmalı
 GECMIS_MAX_TUR = 20
 
 GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
