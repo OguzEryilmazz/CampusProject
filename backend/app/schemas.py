@@ -1,4 +1,6 @@
 """API yanıt modelleri. /docs sayfasındaki örnekler ve alan açıklamaları buradan gelir."""
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -92,3 +94,19 @@ class ScheduleItemOut(BaseModel):
     bitis: str = Field(description="Bitiş saati (Europe/Istanbul).", examples=["10:50:00"])
     baslik: str = Field(examples=["Algoritma ve Programlama"])
     yer: str | None = Field(None, examples=["B-204"])
+
+
+class ChatTurn(BaseModel):
+    rol: Literal["kullanici", "asistan"]
+    metin: str = Field(max_length=4000)
+
+
+class ChatIn(BaseModel):
+    mesaj: str = Field(min_length=1, max_length=1000, description="Kullanıcının yeni mesajı", examples=["Yarın ilk dersim saat kaçta?"])
+    gecmis: list[ChatTurn] = Field(default_factory=list, max_length=20,
+                                   description="Önceki turlar (eskiden yeniye). Sunucu durum saklamaz.")
+
+
+class ChatOut(BaseModel):
+    cevap: str
+    araclar: list[str] = Field(description="Cevap için çağrılan araçların adları", examples=[["ders_programim_getir"]])

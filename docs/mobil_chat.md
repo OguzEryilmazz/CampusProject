@@ -1,0 +1,74 @@
+# Mobil uygulama için sohbet ucu (`POST /chat`)
+
+Uygulama yalnızca backend'i çağırır. Gemini anahtarı ve MCP bağlantısı sunucuda kalır; cihaza hiçbir anahtar girmez.
+
+```
+Flutter ──POST /chat (Bearer token)──▶ backend ──▶ Gemini
+                                          └──MCP (aynı token)──▶ MCP sunucusu ──▶ backend REST ──▶ Supabase
+```
+
+Araçlar kullanıcının **kendi token'ıyla** çalışır: başkasının verisine erişim yoktur, rol ve fakülte filtresi backend'de uygulanır.
+
+## İstek
+
+`POST /chat`, başlık: `Authorization: Bearer <Supabase access_token>` (uygulamanın giriş sonrası zaten kullandığı token).
+
+```json
+{
+  "mesaj": "Yarın ilk dersim saat kaçta?",
+  "gecmis": [
+    {"rol": "kullanici", "metin": "Merhaba"},
+    {"rol": "asistan", "metin": "Merhaba! Nasıl yardımcı olabilirim?"}
+  ]
+}
+```
+
+- `mesaj`: 1–1000 karakter.
+- `gecmis`: isteğe bağlı, eskiden yeniye, en fazla 20 tur. **Sunucu durum saklamaz**: uygulama her yanıttan sonra kullanıcı mesajını ve `cevap`'ı kendi listesine ekleyip bir sonraki istekte geri gönderir. `rol` yalnızca `kullanici` ya da `asistan`.
+
+## Yanıt (200)
+
+```json
+{"cevap": "Yarın ilk dersiniz 09:00'da, B-204'te.", "araclar": ["ders_programim_getir"]}
+```
+
+`araclar`, cevap için çağrılan araçlar: arayüzde "Ders programına baktım" gibi küçük bir not için kullanılabilir (boş olabilir).
+
+## Hata kodları
+
+| Kod | Anlamı | Uygulamada ne yapılır |
+|---|---|---|
+| 401 | Token yok ya da geçersiz | Yeniden giriş |
+| 422 | Mesaj boş/çok uzun ya da `gecmis` biçimi hatalı | İstemci hatası |
+| 503 | Sohbet ayarı eksik ya da asistana/MCP'ye ulaşılamıyor | "Asistan şu an kullanılamıyor" |
+| 504 | 60 sn içinde cevap gelmedi | "Tekrar dene" |
+
+Cevap 5-20 sn sürebilir (araç çağrıları + model): istek zaman aşımını en az 60 sn yapın ve yükleniyor göstergesi koyun.
+
+## Flutter örneği
+
+```dart
+final res = await http.post(
+  Uri.parse('$baseUrl/chat'),
+  headers: {
+    'Authorization': 'Bearer ${session.accessToken}',
+    'Content-Type': 'application/json; charset=utf-8',
+  },
+  body: jsonEncode({'mesaj': mesaj, 'gecmis': gecmis}),
+).timeout(const Duration(seconds: 65));
+if (res.statusCode == 200) {
+  final j = jsonDecode(utf8.decode(res.bodyBytes));
+  gecmis.addAll([
+    {'rol': 'kullanici', 'metin': mesaj},
+    {'rol': 'asistan', 'metin': j['cevap']},
+  ]);
+}
+```
+
+`utf8.decode(res.bodyBytes)` Türkçe karakterler için önemlidir.
+
+## Sunucu tarafı kurulum
+
+`backend/.env` içinde `GEMINI_API_KEY` dolu olmalı; MCP sunucusu `MCP_URL` adresinde çalışmalı (varsayılan `http://127.0.0.1:8080/mcp`) ve `BACKEND_URL` olarak bu backend'i görmeli. Başlangıç log'unda `Sohbet açık (MCP: ...)` yazar; `GEMINI_API_KEY yok: /chat kapalı` yazıyorsa uç 503 döner.
+
+Gemini anahtarı ve kullanıcı token'ı günlüğe yazılmaz.

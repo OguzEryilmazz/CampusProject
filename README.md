@@ -75,7 +75,8 @@ SQL Editor'da şu sırayla çalıştır:
 | `SUPABASE_ANON_KEY` | evet | Public / publishable anahtar |
 | `SUPABASE_SERVICE_ROLE_KEY` | zamanlayıcı için | **Gizli.** RLS'yi aşar, yalnızca backend'de durur |
 | `FIREBASE_SERVICE_ACCOUNT_FILE` | push için | Hizmet hesabı JSON dosyasının yolu. **Gizli**, repoya girmez |
-| `GEMINI_API_KEY` | RAG için | Google AI Studio anahtarı (`gemini-embedding-001`, 1536 boyut). İkisi de yoksa RAG kapalı |
+| `MCP_URL` | `/chat` için | MCP sunucusunun adresi (varsayılan `http://127.0.0.1:8080/mcp`). `/chat` için `GEMINI_API_KEY` de gerekir |
+| `GEMINI_API_KEY` | RAG ve `/chat` için | Google AI Studio anahtarı (`gemini-embedding-001`, 1536 boyut). İkisi de yoksa RAG kapalı |
 | `OPENAI_API_KEY` | RAG için (alternatif) | OpenAI embedding (`text-embedding-3-small`) |
 | `EMBEDDING_PROVIDER` | hayır | `gemini` ya da `openai`. Belirtilmezse dolu olan anahtara göre seçilir, ikisi de doluysa Gemini |
 | `EMBEDDING_MODEL` | hayır | Sağlayıcının varsayılan modelini değiştirir |
@@ -127,6 +128,7 @@ Tüm uç noktalar ve örnek yanıtlar **`/docs`** sayfasındadır. Sağ üstteki
 | POST | `/devices` | evet | Telefonun FCM token'ını kaydet |
 | DELETE | `/devices/{token}` | evet | Cihaz kaydını sil |
 | GET | `/rag/search?q=` | evet | Dokümanlarda arama (rol ve fakülte profilden) |
+| POST | `/chat` | evet | Asistanla sohbet (Gemini + MCP araçları, kullanıcının kendi yetkisiyle). Ayrıntı: `docs/mobil_chat.md` |
 
 ## Bildirim mantığı (Senaryo: okula geliş)
 

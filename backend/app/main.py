@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import os
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -11,7 +12,8 @@ from fastapi.responses import FileResponse
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, Field
 
-from .auth import get_current_user, password_login
+from . import chat as chat_mod
+from .auth import get_current_user, oauth2, password_login
 from .config import (firebase_service_account_file, service_role_key, supabase_anon_key,
                      supabase_url)
 from .db import Db
@@ -19,7 +21,7 @@ from .ego import EgoClient, EgoError
 from .push import FcmSender, service_account_provider
 from .rag.embeddings import make_embedder
 from .rag.search import search as rag_search
-from .schemas import (ArrivalsOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
+from .schemas import (ArrivalsOut, ChatIn, ChatOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
                       SearchOut, StopOut, TokenOut)
 from .scheduler import TZ, safe_run
 
@@ -30,7 +32,8 @@ log = logging.getLogger("app")
 
 STATIC = Path(__file__).parent / "static"
 ego = EgoClient()
-state = {"db": None, "push": None, "embedder": None, "scheduler": False}
+state = {"db": None, "push": None, "embedder": None, "scheduler": False,
+         "chat_model": None, "chat_mcp": None}   # chat_mcp: token -> MCP istemcisi (async bağlam yöneticisi)
 
 
 @asynccontextmanager
@@ -54,6 +57,15 @@ async def lifespan(app):
             log.info("RAG araması açık (%s)", state["embedder"].model_id)
         else:
             log.warning("GEMINI_API_KEY / OPENAI_API_KEY yok: RAG araması kapalı")
+        if os.environ.get("GEMINI_API_KEY"):
+            try:
+                state["chat_model"] = chat_mod.GeminiModel()
+                state["chat_mcp"] = lambda token: chat_mod.McpAracIstemcisi(chat_mod.mcp_url(), token)
+                log.info("Sohbet açık (MCP: %s)", chat_mod.mcp_url())
+            except Exception:
+                log.exception("Sohbet modeli başlatılamadı, /chat kapalı")
+        else:
+            log.warning("GEMINI_API_KEY yok: /chat kapalı")
         sched = AsyncIOScheduler(timezone=TZ)
         sched.add_job(safe_run, "interval", seconds=60, args=[db, ego, state["push"]],
                       max_instances=1, coalesce=True)
@@ -232,3 +244,37 @@ async def rag_search_endpoint(q: str = Query(min_length=2, max_length=500, descr
     except Exception:
         log.exception("RAG araması başarısız")
         raise HTTPException(503, "Arama şu an yapılamıyor")
+
+
+# ---------------------------------------------------------------- Sohbet
+CHAT_ZAMAN_ASIMI_SN = 60
+
+
+@app.post("/chat", tags=["Sohbet"], response_model=ChatOut, summary="Asistanla sohbet")
+async def chat_endpoint(body: ChatIn, user: dict = Depends(get_current_user), token: str | None = Depends(oauth2)):
+    """Asistana bir mesaj gönderir; asistan, **kullanıcının kendi yetkisiyle** MCP araçlarını (profil, ders programı,
+    duraklar, bildirimler, doküman arama) çağırıp cevap üretir.
+
+    Sohbet geçmişi istemcide tutulur: önceki turları `gecmis` ile geri gönderin (en fazla 20 tur, yalnızca metin).
+    `araclar`, cevap için hangi araçların çağrıldığını söyler (arayüzde "Ders programına baktım" gibi gösterilebilir).
+    """
+    model, mcp_fabrikasi = state["chat_model"], state["chat_mcp"]
+    if not model or not mcp_fabrikasi:
+        raise HTTPException(503, "Sohbet ayarı eksik (GEMINI_API_KEY)")
+    cagrilan: list[str] = []
+
+    async def calistir():
+        async with mcp_fabrikasi(token) as mcp:
+            araclar = chat_mod.deklarasyonlar(await mcp.araclar())
+            gecmis = chat_mod.gecmisi_cevir([t.model_dump() for t in body.gecmis])
+            return await chat_mod.cevapla(body.mesaj, gecmis, model, mcp, araclar,
+                                          olay=lambda ad, args: cagrilan.append(ad) if ad not in cagrilan else None)
+
+    try:
+        cevap = await asyncio.wait_for(calistir(), CHAT_ZAMAN_ASIMI_SN)
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "Asistan zamanında cevap veremedi")
+    except Exception:
+        log.exception("Sohbet başarısız")       # token günlüğe girmez
+        raise HTTPException(503, "Asistana şu an ulaşılamıyor")
+    return {"cevap": cevap, "araclar": cagrilan}
