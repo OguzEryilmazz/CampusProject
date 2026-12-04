@@ -85,6 +85,11 @@ def client(monkeypatch):
 H = {"Authorization": "Bearer gecerli"}
 
 
+def test_endpoint_dusuk_guven_alanini_yanittan_silmez(client):
+    r = client.get("/rag/search", params={"q": "mazeret"}, headers=H)
+    assert r.status_code == 200 and "dusuk_guven" in r.json()["sonuclar"][0]
+
+
 def test_endpoint_girissiz_401(client):
     assert client.get("/rag/search", params={"q": "mazeret"}).status_code == 401
 

@@ -77,6 +77,7 @@ class SearchHit(BaseModel):
     madde: str | None = None
     kaynak_url: str | None = None
     score: float
+    dusuk_guven: bool = Field(False, description="True: skor kesin eşiğin altında (gri bölge); kesin kaynak gibi sunulmamalı.")
 
 
 class SearchOut(BaseModel):
