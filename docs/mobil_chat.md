@@ -24,7 +24,7 @@ Araçlar kullanıcının **kendi token'ıyla** çalışır: başkasının verisi
 ```
 
 - `mesaj`: 1–1000 karakter.
-- `gecmis`: isteğe bağlı, eskiden yeniye, en fazla 20 tur. **Sunucu durum saklamaz**: uygulama her yanıttan sonra kullanıcı mesajını ve `cevap`'ı kendi listesine ekleyip bir sonraki istekte geri gönderir. `rol` yalnızca `kullanici` ya da `asistan`.
+- `gecmis`: isteğe bağlı, eskiden yeniye, en fazla 100 tur gönderilebilir (sunucu son 20'yi kullanır; tur başına en çok 8000 karakter). **Sunucu durum saklamaz**: uygulama her yanıttan sonra kullanıcı mesajını ve `cevap`'ı kendi listesine ekleyip bir sonraki istekte geri gönderir. `rol` yalnızca `kullanici` ya da `asistan`.
 
 ## Yanıt (200)
 

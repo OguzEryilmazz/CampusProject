@@ -98,13 +98,13 @@ class ScheduleItemOut(BaseModel):
 
 class ChatTurn(BaseModel):
     rol: Literal["kullanici", "asistan"]
-    metin: str = Field(max_length=4000)
+    metin: str = Field(max_length=8000)
 
 
 class ChatIn(BaseModel):
     mesaj: str = Field(min_length=1, max_length=1000, description="Kullanıcının yeni mesajı", examples=["Yarın ilk dersim saat kaçta?"])
-    gecmis: list[ChatTurn] = Field(default_factory=list, max_length=20,
-                                   description="Önceki turlar (eskiden yeniye). Sunucu durum saklamaz.")
+    gecmis: list[ChatTurn] = Field(default_factory=list, max_length=100,
+                                   description="Önceki turlar (eskiden yeniye). Sunucu durum saklamaz, son 20 turu kullanır.")
 
 
 class ChatOut(BaseModel):

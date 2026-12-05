@@ -122,6 +122,15 @@ def test_mcp_baglanamazsa_503_ve_ayrinti_sizmaz(client, monkeypatch):
     assert r.status_code == 503 and "bearer-sirri" not in r.text
 
 
+def test_uzun_gecmis_422_vermez_son_20_turu_kullanir(client, monkeypatch):
+    m = model(monkeypatch, metin_yaniti("Tamam."))
+    gecmis = [{"rol": "kullanici" if i % 2 == 0 else "asistan", "metin": f"m{i}"} for i in range(60)]
+    r = client.post("/chat", json={"mesaj": "son", "gecmis": gecmis}, headers=H)
+    assert r.status_code == 200
+    assert len(m.cagrilar[0]) == chat.GECMIS_MAX_TUR + 1       # son 20 tur + yeni mesaj
+    assert client.post("/chat", json={"mesaj": "x", "gecmis": gecmis + gecmis}, headers=H).status_code == 422   # 100'ün üstü
+
+
 def test_gecmis_cevirici_bos_ve_uzun():
     assert chat.gecmisi_cevir([{"rol": "kullanici", "metin": "  "}]) == []
     uzun = [{"rol": "kullanici", "metin": f"m{i}"} for i in range(50)]
