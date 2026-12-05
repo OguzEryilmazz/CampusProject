@@ -2,6 +2,8 @@ import asyncio
 import logging
 import os
 import re
+import time
+from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -248,6 +250,22 @@ async def rag_search_endpoint(q: str = Query(min_length=2, max_length=500, descr
 
 # ---------------------------------------------------------------- Sohbet
 CHAT_ZAMAN_ASIMI_SN = 60
+# Kullanıcı başına sohbet sınırı (Gemini kotasını korur). Süreç içi sayaç: tek süreç (--workers yok) varsayımıyla çalışır.
+CHAT_LIMIT = int(os.environ.get("CHAT_LIMIT", "20"))               # pencere başına istek
+CHAT_PENCERE_SN = int(os.environ.get("CHAT_PENCERE_SN", "600"))   # pencere uzunluğu (10 dk)
+_chat_kayit: dict[str, deque] = {}
+
+
+def _chat_siniri_asildi(kullanici_id: str) -> int:
+    """Sınır aşıldıysa kaç saniye sonra tekrar denenebileceğini, aşılmadıysa 0 döndürür ve isteği sayar."""
+    simdi = time.monotonic()
+    q = _chat_kayit.setdefault(kullanici_id, deque())
+    while q and simdi - q[0] > CHAT_PENCERE_SN:
+        q.popleft()
+    if len(q) >= CHAT_LIMIT:
+        return max(1, int(CHAT_PENCERE_SN - (simdi - q[0])))
+    q.append(simdi)
+    return 0
 
 
 @app.post("/chat", tags=["Sohbet"], response_model=ChatOut, summary="Asistanla sohbet")
@@ -261,6 +279,9 @@ async def chat_endpoint(body: ChatIn, user: dict = Depends(get_current_user), to
     model, mcp_fabrikasi = state["chat_model"], state["chat_mcp"]
     if not model or not mcp_fabrikasi:
         raise HTTPException(503, "Sohbet ayarı eksik (GEMINI_API_KEY)")
+    bekle = _chat_siniri_asildi(user["id"])
+    if bekle:
+        raise HTTPException(429, "Çok fazla istek gönderdin, biraz sonra tekrar dene", headers={"Retry-After": str(bekle)})
     cagrilan: list[str] = []
 
     async def calistir():

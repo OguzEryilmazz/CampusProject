@@ -77,11 +77,14 @@ SQL Editor'da şu sırayla çalıştır:
 | `FIREBASE_SERVICE_ACCOUNT_FILE` | push için | Hizmet hesabı JSON dosyasının yolu. **Gizli**, repoya girmez |
 | `MCP_URL` | `/chat` için | MCP sunucusunun adresi (varsayılan `http://127.0.0.1:8080/mcp`). `/chat` için `GEMINI_API_KEY` de gerekir |
 | `GEMINI_API_KEY` | RAG ve `/chat` için | Google AI Studio anahtarı (`gemini-embedding-001`, 1536 boyut). İkisi de yoksa RAG kapalı |
+| `CHAT_LIMIT`, `CHAT_PENCERE_SN` | hayır | `/chat` için kullanıcı başına istek sınırı (varsayılan 20 istek / 600 sn) |
 | `OPENAI_API_KEY` | RAG için (alternatif) | OpenAI embedding (`text-embedding-3-small`) |
 | `EMBEDDING_PROVIDER` | hayır | `gemini` ya da `openai`. Belirtilmezse dolu olan anahtara göre seçilir, ikisi de doluysa Gemini |
 | `EMBEDDING_MODEL` | hayır | Sağlayıcının varsayılan modelini değiştirir |
 
 `.env` dosyası yalnızca açılışta okunur, değişince sunucuyu yeniden başlat. Hiçbir gizli anahtar repoya girmemeli (`.gitignore` içinde `.env` olmalı).
+
+Canlıya alma (Google Cloud Run): `docs/canliya_alma.md`.
 
 ### 3. Backend'i çalıştır
 
