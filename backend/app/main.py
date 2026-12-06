@@ -4,7 +4,7 @@ import os
 import re
 import time
 from collections import deque
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
@@ -15,6 +15,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, Field
 
 from . import chat as chat_mod
+from . import mcp_gomulu
 from .auth import get_current_user, oauth2, password_login
 from .config import (firebase_service_account_file, service_role_key, supabase_anon_key,
                      supabase_url)
@@ -38,8 +39,21 @@ state = {"db": None, "push": None, "embedder": None, "scheduler": False,
          "chat_model": None, "chat_mcp": None}   # chat_mcp: token -> MCP istemcisi (async bağlam yöneticisi)
 
 
+_mcp_app = mcp_gomulu.yukle()   # MCP_GOMULU=1 ise gömülü MCP uygulaması, değilse None
+
+
 @asynccontextmanager
 async def lifespan(app):
+    async with AsyncExitStack() as stack:
+        if _mcp_app is not None:
+            await stack.enter_async_context(_mcp_app.lifespan(app))
+            log.info("MCP gömülü: %s", mcp_gomulu.adres())
+        async with _asil_lifespan(app):
+            yield
+
+
+@asynccontextmanager
+async def _asil_lifespan(app):
     sched = None
     url, key = supabase_url(), service_role_key()
     if url and key:
@@ -107,6 +121,8 @@ TAGS = [
 
 app = FastAPI(title="Akıllı Kampüs API", version=VERSION, description=DESCRIPTION,
               openapi_tags=TAGS, lifespan=lifespan)
+if _mcp_app is not None:
+    app.mount(mcp_gomulu.MOUNT, _mcp_app)
 
 
 def _db():
