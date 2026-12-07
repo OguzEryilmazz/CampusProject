@@ -25,7 +25,9 @@ AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağu
 
 
 def mcp_url():
-    return (os.environ.get("MCP_URL") or "http://127.0.0.1:8080/mcp").strip()
+    """MCP_URL verilmişse o; MCP gömülüyse kendi içindeki adres; yoksa yerel ayrı sunucu."""
+    from . import mcp_gomulu
+    return (os.environ.get("MCP_URL") or (mcp_gomulu.adres() if mcp_gomulu.aktif() else "http://127.0.0.1:8080/mcp")).strip()
 
 
 def sistem_talimati(simdi: datetime) -> str:

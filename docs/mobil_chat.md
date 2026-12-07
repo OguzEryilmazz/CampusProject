@@ -42,6 +42,7 @@ Araçlar kullanıcının **kendi token'ıyla** çalışır: başkasının verisi
 | 422 | Mesaj boş/çok uzun ya da `gecmis` biçimi hatalı | İstemci hatası |
 | 503 | Sohbet ayarı eksik ya da asistana/MCP'ye ulaşılamıyor | "Asistan şu an kullanılamıyor" |
 | 504 | 60 sn içinde cevap gelmedi | "Tekrar dene" |
+| 429 | Çok sık soru (kullanıcı başına sınır); `Retry-After` başlığı saniyeyi verir | "Biraz bekleyip tekrar dene" |
 
 Cevap 5-20 sn sürebilir (araç çağrıları + model): istek zaman aşımını en az 60 sn yapın ve yükleniyor göstergesi koyun.
 
@@ -69,6 +70,8 @@ if (res.statusCode == 200) {
 
 ## Sunucu tarafı kurulum
 
+
+Gömülü kipte (`MCP_GOMULU=1`, canlı ortamda böyle) ayrı MCP sunucusu gerekmez; `MCP_URL` ve `BACKEND_URL` verme. Bkz. `docs/render_canliya.md`.
 `backend/.env` içinde `GEMINI_API_KEY` dolu olmalı; MCP sunucusu `MCP_URL` adresinde çalışmalı (varsayılan `http://127.0.0.1:8080/mcp`) ve `BACKEND_URL` olarak bu backend'i görmeli. Başlangıç log'unda `Sohbet açık (MCP: ...)` yazar; `GEMINI_API_KEY yok: /chat kapalı` yazıyorsa uç 503 döner.
 
 Gemini anahtarı ve kullanıcı token'ı günlüğe yazılmaz.

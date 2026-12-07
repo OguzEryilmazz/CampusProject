@@ -2,7 +2,9 @@ import asyncio
 import logging
 import os
 import re
-from contextlib import asynccontextmanager
+import time
+from collections import deque
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
@@ -13,6 +15,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel, Field
 
 from . import chat as chat_mod
+from . import mcp_gomulu
 from .auth import get_current_user, oauth2, password_login
 from .config import (firebase_service_account_file, service_role_key, supabase_anon_key,
                      supabase_url)
@@ -36,8 +39,21 @@ state = {"db": None, "push": None, "embedder": None, "scheduler": False,
          "chat_model": None, "chat_mcp": None}   # chat_mcp: token -> MCP istemcisi (async bağlam yöneticisi)
 
 
+_mcp_app = mcp_gomulu.yukle()   # MCP_GOMULU=1 ise gömülü MCP uygulaması, değilse None
+
+
 @asynccontextmanager
 async def lifespan(app):
+    async with AsyncExitStack() as stack:
+        if _mcp_app is not None:
+            await stack.enter_async_context(_mcp_app.lifespan(app))
+            log.info("MCP gömülü: %s", mcp_gomulu.adres())
+        async with _asil_lifespan(app):
+            yield
+
+
+@asynccontextmanager
+async def _asil_lifespan(app):
     sched = None
     url, key = supabase_url(), service_role_key()
     if url and key:
@@ -105,6 +121,8 @@ TAGS = [
 
 app = FastAPI(title="Akıllı Kampüs API", version=VERSION, description=DESCRIPTION,
               openapi_tags=TAGS, lifespan=lifespan)
+if _mcp_app is not None:
+    app.mount(mcp_gomulu.MOUNT, _mcp_app)
 
 
 def _db():
@@ -248,6 +266,22 @@ async def rag_search_endpoint(q: str = Query(min_length=2, max_length=500, descr
 
 # ---------------------------------------------------------------- Sohbet
 CHAT_ZAMAN_ASIMI_SN = 60
+# Kullanıcı başına sohbet sınırı (Gemini kotasını korur). Süreç içi sayaç: tek süreç (--workers yok) varsayımıyla çalışır.
+CHAT_LIMIT = int(os.environ.get("CHAT_LIMIT", "20"))               # pencere başına istek
+CHAT_PENCERE_SN = int(os.environ.get("CHAT_PENCERE_SN", "600"))   # pencere uzunluğu (10 dk)
+_chat_kayit: dict[str, deque] = {}
+
+
+def _chat_siniri_asildi(kullanici_id: str) -> int:
+    """Sınır aşıldıysa kaç saniye sonra tekrar denenebileceğini, aşılmadıysa 0 döndürür ve isteği sayar."""
+    simdi = time.monotonic()
+    q = _chat_kayit.setdefault(kullanici_id, deque())
+    while q and simdi - q[0] > CHAT_PENCERE_SN:
+        q.popleft()
+    if len(q) >= CHAT_LIMIT:
+        return max(1, int(CHAT_PENCERE_SN - (simdi - q[0])))
+    q.append(simdi)
+    return 0
 
 
 @app.post("/chat", tags=["Sohbet"], response_model=ChatOut, summary="Asistanla sohbet")
@@ -261,6 +295,9 @@ async def chat_endpoint(body: ChatIn, user: dict = Depends(get_current_user), to
     model, mcp_fabrikasi = state["chat_model"], state["chat_mcp"]
     if not model or not mcp_fabrikasi:
         raise HTTPException(503, "Sohbet ayarı eksik (GEMINI_API_KEY)")
+    bekle = _chat_siniri_asildi(user["id"])
+    if bekle:
+        raise HTTPException(429, "Çok fazla istek gönderdin, biraz sonra tekrar dene", headers={"Retry-After": str(bekle)})
     cagrilan: list[str] = []
 
     async def calistir():

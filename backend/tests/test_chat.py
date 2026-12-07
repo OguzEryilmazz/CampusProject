@@ -63,6 +63,7 @@ def client(monkeypatch):
 
     monkeypatch.setattr(auth, "_http", httpx.AsyncClient(transport=httpx.MockTransport(handler)))
     monkeypatch.setitem(main.state, "chat_mcp", SahteMcp)
+    main._chat_kayit.clear()
     return TestClient(main.app)
 
 
@@ -129,6 +130,23 @@ def test_uzun_gecmis_422_vermez_son_20_turu_kullanir(client, monkeypatch):
     assert r.status_code == 200
     assert len(m.cagrilar[0]) == chat.GECMIS_MAX_TUR + 1       # son 20 tur + yeni mesaj
     assert client.post("/chat", json={"mesaj": "x", "gecmis": gecmis + gecmis}, headers=H).status_code == 422   # 100'ün üstü
+
+
+def test_kullanici_basina_sinir_429_ve_retry_after(client, monkeypatch):
+    monkeypatch.setattr(main, "CHAT_LIMIT", 2)
+    model(monkeypatch, metin_yaniti("a"), metin_yaniti("b"), metin_yaniti("c"))
+    assert client.post("/chat", json={"mesaj": "1"}, headers=H).status_code == 200
+    assert client.post("/chat", json={"mesaj": "2"}, headers=H).status_code == 200
+    r = client.post("/chat", json={"mesaj": "3"}, headers=H)
+    assert r.status_code == 429 and int(r.headers["Retry-After"]) >= 1
+
+
+def test_sinir_pencere_dolunca_yeniden_acilir(client, monkeypatch):
+    monkeypatch.setattr(main, "CHAT_LIMIT", 1)
+    monkeypatch.setattr(main, "CHAT_PENCERE_SN", 0)       # pencere anında dolar
+    model(monkeypatch, metin_yaniti("a"), metin_yaniti("b"))
+    assert client.post("/chat", json={"mesaj": "1"}, headers=H).status_code == 200
+    assert client.post("/chat", json={"mesaj": "2"}, headers=H).status_code == 200
 
 
 def test_gecmis_cevirici_bos_ve_uzun():
