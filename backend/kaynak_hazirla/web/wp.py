@@ -54,6 +54,7 @@ class Cekici:
     def __init__(self, transport=None, bekleme=BEKLEME_SN):
         self._c = httpx.AsyncClient(headers={"User-Agent": UA}, timeout=20, follow_redirects=True, transport=transport)
         self._bekleme, self._son, self._robots = bekleme, 0.0, {}
+        self.ulasilamayan: set[str] = set()
 
     async def __aenter__(self):
         return self
@@ -77,6 +78,7 @@ class Cekici:
                 rp.parse(r.text.splitlines() if r.status_code == 200 else [])
             except httpx.HTTPError:
                 rp.parse([])
+                self.ulasilamayan.add(taban)     # site hiç cevap vermedi: "izinli" demek yanıltıcı olur
             self._robots[taban] = rp
         return self._robots[taban].can_fetch(UA, url)
 

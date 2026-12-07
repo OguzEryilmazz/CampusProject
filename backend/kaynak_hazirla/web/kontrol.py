@@ -18,6 +18,8 @@ async def kontrol(cekici: Cekici, taban: str) -> dict:
     if urlparse(taban).scheme != "https":
         return {**o, "sonuc": "yalnızca https adresi kontrol edilir"}
     izin = {y: await cekici.izinli_mi(f"{taban}{y}") for y in ("/", "/wp-json/wp/v2/posts", "/feed/")}
+    if taban in cekici.ulasilamayan:
+        return {**o, "sonuc": "siteye ulaşılamadı (adres yanlış olabilir ya da site kapalı); robots.txt okunamadı"}
     o["robots"] = {"ana sayfa": izin["/"], "wp-json": izin["/wp-json/wp/v2/posts"], "rss": izin["/feed/"]}
     if not izin["/wp-json/wp/v2/posts"]:
         o["wp_api"] = "robots.txt izin vermiyor (denenmedi)"

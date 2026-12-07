@@ -118,3 +118,16 @@ def test_kontrol_robots_ve_api_durumlari():
     assert "engelli" in engel["wp_api"]
     spa = asyncio.run(calis(hizmet("User-agent: *\nDisallow:", 200, {"x": 1})))
     assert "WordPress değil" in spa["wp_api"]
+
+
+def test_kontrol_ulasilamayan_site_izinli_demez():
+    from kaynak_hazirla.web import kontrol as k
+
+    def h(req):
+        raise httpx.ConnectError("yok")
+
+    async def calis():
+        async with wp.Cekici(transport=httpx.MockTransport(h), bekleme=0) as c:
+            return await k.kontrol(c, "https://olmayan.example.edu.tr")
+    o = asyncio.run(calis())
+    assert "ulaşılamadı" in o["sonuc"] and "robots" not in o
