@@ -75,7 +75,7 @@ async def ingest_source(db, embedder, entry, base_dir="."):
         "embedder": getattr(embedder, "model_id", ""),   # sağlayıcı/model değişirse yeniden vektörlenir
     }
     digest = hashlib.sha256(json.dumps({"t": text, "m": meta}, sort_keys=True).encode()).hexdigest()
-    kaynak_id = entry.get("kaynak_url") or f"dosya:{entry.get('dosya')}"
+    kaynak_id = entry.get("kaynak_id") or entry.get("kaynak_url") or f"dosya:{entry.get('dosya')}"
 
     mevcut = await db.get_document(kaynak_id)
     if mevcut and mevcut["icerik_hash"] == digest:

@@ -10,3 +10,6 @@ backend/data/bologna/ham/
 tools/raw/
 tools/out/
 tools/probe_out/
+
+# toplu yükleme için indirilen belgeler (git dışı)
+backend/data/toplu/
