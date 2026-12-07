@@ -84,7 +84,7 @@ SQL Editor'da şu sırayla çalıştır:
 
 `.env` dosyası yalnızca açılışta okunur, değişince sunucuyu yeniden başlat. Hiçbir gizli anahtar repoya girmemeli (`.gitignore` içinde `.env` olmalı).
 
-Canlıya alma (Google Cloud Run): `docs/canliya_alma.md`.
+Canlıya alma: ücretsiz Render `docs/render_canliya.md`, alternatif Cloud Run `docs/canliya_alma.md`. Web duyurularıyla RAG güncelleme: `docs/web_guncelleme.md`.
 
 ### 3. Backend'i çalıştır
 

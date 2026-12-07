@@ -1,0 +1,32 @@
+name: Web duyurularını güncelle
+
+on:
+  schedule:
+    - cron: "0 4 * * *"      # her gün 07:00 (Türkiye saati)
+  workflow_dispatch:          # Actions sekmesinden elle de çalıştırılabilir
+
+concurrency:
+  group: web-guncelle
+  cancel-in-progress: false
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Duyuruları çek ve RAG'ı güncelle
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m kaynak_hazirla.web.guncelle
