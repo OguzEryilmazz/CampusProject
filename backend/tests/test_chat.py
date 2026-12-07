@@ -153,3 +153,12 @@ def test_gecmis_cevirici_bos_ve_uzun():
     assert chat.gecmisi_cevir([{"rol": "kullanici", "metin": "  "}]) == []
     uzun = [{"rol": "kullanici", "metin": f"m{i}"} for i in range(50)]
     assert len(chat.gecmisi_cevir(uzun)) == chat.GECMIS_MAX_TUR
+
+
+def test_sistem_talimati_karakter_ve_kurallar():
+    from datetime import datetime
+    t = chat.sistem_talimati(datetime(2026, 12, 7, 11, 0, tzinfo=chat.TZ))
+    assert t.startswith(chat.KARAKTER) and "Şu an: 7 Aralık 2026 Pazartesi" in t
+    assert "yapay zeka asistanı" in t                       # öğrenci olduğunu iddia etmez
+    assert "dusuk_guven" in t and "listeleri eksiltme" in t  # kaynak sadakati kuralları korunur
+    assert "süreyi, koşulu ya da istisnayı" in t            # kısalık ayrıntıyı yutmaz
