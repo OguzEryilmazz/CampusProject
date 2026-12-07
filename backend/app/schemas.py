@@ -107,6 +107,14 @@ class ChatIn(BaseModel):
                                    description="Önceki turlar (eskiden yeniye). Sunucu durum saklamaz, son 20 turu kullanır.")
 
 
+class ChatKaynak(BaseModel):
+    baslik: str
+    madde: str | None = None
+    kaynak_url: str | None = None
+    dusuk_guven: bool = Field(False, description="true ise kesin kaynak değil, en yakın olabilecek sonuç")
+
+
 class ChatOut(BaseModel):
     cevap: str
+    kaynaklar: list[ChatKaynak] = Field(default_factory=list, description="Doküman aramasından gelen kaynaklar (en fazla 3); arama yapılmadıysa boş")
     araclar: list[str] = Field(description="Cevap için çağrılan araçların adları", examples=[["ders_programim_getir"]])

@@ -96,7 +96,7 @@ def test_arac_cagirir_cevap_ve_arac_adlarini_doner(client, monkeypatch):
     m = model(monkeypatch, arac_yaniti("ders_programim_getir", {"kapsam": "yarin"}), metin_yaniti("Yarın 09:00."))
     r = client.post("/chat", json={"mesaj": "Yarın ilk dersim kaçta?"}, headers=H)
     assert r.status_code == 200
-    assert r.json() == {"cevap": "Yarın 09:00.", "araclar": ["ders_programim_getir"]}
+    assert r.json() == {"cevap": "Yarın 09:00.", "araclar": ["ders_programim_getir"], "kaynaklar": []}
     assert SahteMcp.instance.cagri == [("ders_programim_getir", {"kapsam": "yarin"})]
     assert SahteMcp.instance.token == "gecerli"       # kullanıcının kendi token'ı MCP'ye gitti
     assert len(m.cagrilar) == 2
@@ -162,3 +162,28 @@ def test_sistem_talimati_karakter_ve_kurallar():
     assert "yapay zeka asistanı" in t                       # öğrenci olduğunu iddia etmez
     assert "dusuk_guven" in t and "listeleri eksiltme" in t  # kaynak sadakati kuralları korunur
     assert "süreyi, koşulu ya da istisnayı" in t            # kısalık ayrıntıyı yutmaz
+
+
+def test_kaynaklar_dokuman_aramasindan_gelir(client, monkeypatch):
+    sonuc = {"sonuclar": [
+        {"baslik": "Sınav Yönetmeliği", "madde": "Madde 9", "icerik": "uzun metin", "kaynak_url": "https://x/y", "dusuk_guven": False},
+        {"baslik": "Sınav Yönetmeliği", "madde": "Madde 9", "icerik": "yinelenen"},
+        {"baslik": "Mazeret", "madde": None, "kaynak_url": None, "dusuk_guven": True}]}
+
+    async def cagir(self, ad, args):
+        return sonuc
+    monkeypatch.setattr(SahteMcp, "cagir", cagir)
+    model(monkeypatch, arac_yaniti("dokuman_ara", {"sorgu": "mazeret sınavı"}), metin_yaniti("Şöyle."))
+    r = client.post("/chat", json={"mesaj": "mazeret sınavı?"}, headers=H).json()
+    assert r["kaynaklar"] == [
+        {"baslik": "Sınav Yönetmeliği", "madde": "Madde 9", "kaynak_url": "https://x/y", "dusuk_guven": False},
+        {"baslik": "Mazeret", "madde": None, "kaynak_url": None, "dusuk_guven": True}]
+    assert "icerik" not in repr(r["kaynaklar"])       # belge metni istemciye gitmez
+
+
+def test_kaynaklari_topla_hata_ve_baska_arac():
+    k = []
+    chat.kaynaklari_topla(k, "ders_programim_getir", {"sonuclar": [{"baslik": "x"}]})
+    chat.kaynaklari_topla(k, "dokuman_ara", {"hata": True, "sonuclar": [{"baslik": "x"}]})
+    chat.kaynaklari_topla(k, "dokuman_ara", {"sonuclar": [{"baslik": str(i)} for i in range(9)]})
+    assert [x["baslik"] for x in k] == ["0", "1", "2"]   # en fazla KAYNAK_MAX

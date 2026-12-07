@@ -29,10 +29,11 @@ Araçlar kullanıcının **kendi token'ıyla** çalışır: başkasının verisi
 ## Yanıt (200)
 
 ```json
-{"cevap": "Yarın ilk dersiniz 09:00'da, B-204'te.", "araclar": ["ders_programim_getir"]}
+{"cevap": "Yarın ilk dersiniz 09:00'da, B-204'te.", "araclar": ["ders_programim_getir"], "kaynaklar": []}
 ```
 
 `araclar`, cevap için çağrılan araçlar: arayüzde "Ders programına baktım" gibi küçük bir not için kullanılabilir (boş olabilir).
+`kaynaklar`, doküman aramasından gelen en fazla 3 kaynak: `baslik`, `madde`, `kaynak_url` (boş olabilir), `dusuk_guven` (true ise "en yakın olabilecek kaynak" diye göster). Belge metni gelmez. Arama yapılmadıysa boştur. Eski istemciler bu alanı yok sayabilir.
 
 ## Hata kodları
 

@@ -147,9 +147,10 @@ def _kes(sonuc: dict) -> dict:
 
 
 async def cevapla(mesaj: str, gecmis: list[types.Content], model, arac_istemcisi, araclar: list[types.Tool],
-                  simdi: datetime | None = None, olay=None) -> str:
+                  simdi: datetime | None = None, olay=None, sonuc_olay=None) -> str:
     """Kullanıcı mesajına yanıt üretir. gecmis yerinde güncellenir.
-    olay(ad, args): her araç çağrısında haber verir (sonuç değil, yalnızca ad ve argümanlar)."""
+    olay(ad, args): her araç çağrısında haber verir (sonuç değil, yalnızca ad ve argümanlar).
+    sonuc_olay(ad, sonuc): araç sonucu gelince haber verir (kaynak listesi toplamak için; modele gitmez)."""
     config = types.GenerateContentConfig(
         system_instruction=sistem_talimati(simdi or datetime.now(TZ)),
         tools=araclar,
@@ -176,8 +177,27 @@ async def cevapla(mesaj: str, gecmis: list[types.Content], model, arac_istemcisi
                 sonuc = await arac_istemcisi.cagir(c.name, args)
             except Exception:  # araç hatası sohbeti düşürmesin; model durumu açıklasın
                 sonuc = {"hata": True, "hata_kodu": "ARAC_HATASI", "mesaj": "Araç çalıştırılamadı."}
+            if sonuc_olay:
+                sonuc_olay(c.name, sonuc)
             cevaplar.append(types.Part(function_response=types.FunctionResponse(
                 id=c.id, name=c.name, response={"sonuc": _kes(sonuc)})))
         gecmis.append(types.Content(role="user", parts=cevaplar))
 
     return "Bu soru için çok fazla araç çağrısı gerekti, lütfen soruyu daha net sor."
+
+
+KAYNAK_MAX = 3
+
+
+def kaynaklari_topla(kaynaklar: list[dict], ad: str, sonuc: dict) -> None:
+    """dokuman_ara sonucundan arayüzde gösterilecek kaynakları (baslik, madde, url, dusuk_guven) ekler.
+    Metin (icerik) dahil edilmez; yinelenenler ve KAYNAK_MAX üstü atılır."""
+    if ad != "dokuman_ara" or not isinstance(sonuc, dict) or sonuc.get("hata"):
+        return
+    for h in sonuc.get("sonuclar") or []:
+        if len(kaynaklar) >= KAYNAK_MAX:
+            return
+        k = {"baslik": h.get("baslik"), "madde": h.get("madde"),
+             "kaynak_url": h.get("kaynak_url"), "dusuk_guven": bool(h.get("dusuk_guven", False))}
+        if k["baslik"] and not any(x["baslik"] == k["baslik"] and x["madde"] == k["madde"] for x in kaynaklar):
+            kaynaklar.append(k)

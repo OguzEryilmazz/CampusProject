@@ -291,6 +291,7 @@ async def chat_endpoint(body: ChatIn, user: dict = Depends(get_current_user), to
 
     Sohbet geçmişi istemcide tutulur: önceki turları `gecmis` ile geri gönderin (en fazla 20 tur, yalnızca metin).
     `araclar`, cevap için hangi araçların çağrıldığını söyler (arayüzde "Ders programına baktım" gibi gösterilebilir).
+    `kaynaklar`, doküman aramasından gelen kaynaklardır (baslik, madde, kaynak_url, dusuk_guven; en fazla 3).
     """
     model, mcp_fabrikasi = state["chat_model"], state["chat_mcp"]
     if not model or not mcp_fabrikasi:
@@ -299,13 +300,15 @@ async def chat_endpoint(body: ChatIn, user: dict = Depends(get_current_user), to
     if bekle:
         raise HTTPException(429, "Çok fazla istek gönderdin, biraz sonra tekrar dene", headers={"Retry-After": str(bekle)})
     cagrilan: list[str] = []
+    kaynaklar: list[dict] = []
 
     async def calistir():
         async with mcp_fabrikasi(token) as mcp:
             araclar = chat_mod.deklarasyonlar(await mcp.araclar())
             gecmis = chat_mod.gecmisi_cevir([t.model_dump() for t in body.gecmis])
             return await chat_mod.cevapla(body.mesaj, gecmis, model, mcp, araclar,
-                                          olay=lambda ad, args: cagrilan.append(ad) if ad not in cagrilan else None)
+                                          olay=lambda ad, args: cagrilan.append(ad) if ad not in cagrilan else None,
+                                          sonuc_olay=lambda ad, sonuc: chat_mod.kaynaklari_topla(kaynaklar, ad, sonuc))
 
     try:
         cevap = await asyncio.wait_for(calistir(), CHAT_ZAMAN_ASIMI_SN)
@@ -314,4 +317,4 @@ async def chat_endpoint(body: ChatIn, user: dict = Depends(get_current_user), to
     except Exception:
         log.exception("Sohbet başarısız")       # token günlüğe girmez
         raise HTTPException(503, "Asistana şu an ulaşılamıyor")
-    return {"cevap": cevap, "araclar": cagrilan}
+    return {"cevap": cevap, "araclar": cagrilan, "kaynaklar": kaynaklar}
