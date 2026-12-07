@@ -150,3 +150,32 @@ class Db:
         """Giriş yapmış kullanıcının (rol, fakülte) bilgisi; profil yoksa (None, None)."""
         rows = await self._get("profiles", {"id": f"eq.{user_id}", "select": "rol,fakulte"})
         return (rows[0]["rol"], rows[0]["fakulte"]) if rows else (None, None)
+
+    # ---- Duyurular (documents tablosunda tur = 'duyuru') ----
+    @staticmethod
+    def _tirnak(v):
+        """PostgREST filtre değerini çift tırnağa alır (boşluk, virgül, parantez güvenli)."""
+        return '"' + str(v).replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+    @classmethod
+    def erisim_filtresi(cls, rol, fakulte):
+        """Kullanıcının görebileceği kayıtlar: roller boş ya da rolünü içerir; fakülte boş ya da kendi fakültesi.
+        match_chunks'taki kuralın aynısı; rol/fakülte profilden gelir."""
+        rol_f = "roller.eq.{}" + (f",roller.cs.{{{cls._tirnak(rol)}}}" if rol else "")
+        fak_f = "fakulte.is.null" + (f",fakulte.eq.{cls._tirnak(fakulte)}" if fakulte else "")
+        return f"(or({rol_f}),or({fak_f}))"
+
+    async def list_documents(self, tur, rol, fakulte, limit, offset):
+        return await self._get("documents", {
+            "tur": f"eq.{tur}", "and": self.erisim_filtresi(rol, fakulte),
+            "select": "id,baslik,kaynak_url,yayin_tarihi,updated_at",
+            "order": "yayin_tarihi.desc.nullslast,updated_at.desc", "limit": limit, "offset": offset})
+
+    async def first_chunks(self, document_ids):
+        """{document_id: ilk parçanın metni}"""
+        if not document_ids:
+            return {}
+        rows = await self._get("doc_chunks", {
+            "document_id": "in.(" + ",".join(str(int(i)) for i in document_ids) + ")",
+            "chunk_index": "eq.0", "select": "document_id,icerik"})
+        return {r["document_id"]: r["icerik"] for r in rows}

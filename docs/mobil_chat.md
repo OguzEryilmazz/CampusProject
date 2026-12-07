@@ -76,3 +76,10 @@ Gömülü kipte (`MCP_GOMULU=1`, canlı ortamda böyle) ayrı MCP sunucusu gerek
 `backend/.env` içinde `GEMINI_API_KEY` dolu olmalı; MCP sunucusu `MCP_URL` adresinde çalışmalı (varsayılan `http://127.0.0.1:8080/mcp`) ve `BACKEND_URL` olarak bu backend'i görmeli. Başlangıç log'unda `Sohbet açık (MCP: ...)` yazar; `GEMINI_API_KEY yok: /chat kapalı` yazıyorsa uç 503 döner.
 
 Gemini anahtarı ve kullanıcı token'ı günlüğe yazılmaz.
+
+## Duyurular (GET /duyurular)
+
+Giriş token'ıyla çağrılır: `GET /duyurular?limit=20&offset=0` (limit 1-50). Yanıt, en yenisi üstte bir listedir:
+`[{"id": 1, "baslik": "...", "tarih": "2026-12-01", "ozet": "...", "kaynak_url": "https://..."}]`.
+Rol ve fakülte profilden alınır, istemciden gönderilemez. `tarih` ve `kaynak_url` null olabilir. Kaynak, RAG'a yüklenen `duyuru` belgeleridir:
+RAG'a bir duyuru girince uygulamada da görünür. Duyuru yoksa liste boştur (hata değil).

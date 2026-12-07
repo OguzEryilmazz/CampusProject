@@ -24,7 +24,7 @@ from .ego import EgoClient, EgoError
 from .push import FcmSender, service_account_provider
 from .rag.embeddings import make_embedder
 from .rag.search import search as rag_search
-from .schemas import (ArrivalsOut, ChatIn, ChatOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
+from .schemas import (DuyuruOut, ArrivalsOut, ChatIn, ChatOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
                       SearchOut, StopOut, TokenOut)
 from .scheduler import TZ, safe_run
 
@@ -262,6 +262,33 @@ async def rag_search_endpoint(q: str = Query(min_length=2, max_length=500, descr
     except Exception:
         log.exception("RAG araması başarısız")
         raise HTTPException(503, "Arama şu an yapılamıyor")
+
+
+# ---------------------------------------------------------------- Duyurular
+def ozet_uret(icerik: str, baslik: str, n: int = 200) -> str:
+    """İlk parçadan başlık ve 'Yayın tarihi' satırlarını atıp kısa özet çıkarır."""
+    satirlar = [l.strip() for l in (icerik or "").splitlines() if l.strip()]
+    satirlar = [l for l in satirlar if l != baslik and not l.startswith("Yayın tarihi:") and not l.endswith(baslik)]
+    metin = " ".join(satirlar)
+    return metin if len(metin) <= n else metin[:n].rsplit(" ", 1)[0] + "…"
+
+
+@app.get("/duyurular", tags=["Duyurular"], response_model=list[DuyuruOut], summary="Duyurular")
+async def duyurular(limit: int = Query(20, ge=1, le=50), offset: int = Query(0, ge=0, le=1000),
+                    user: dict = Depends(get_current_user)):
+    """Okul duyuruları, en yenisi üstte. Rol ve fakülte **profilimden** alınır (istemciden gönderilemez).
+    Kaynak, RAG'a yüklenen `duyuru` belgeleridir; aynı duyuru hem burada hem asistanın cevabında görünür."""
+    db = _db()
+    rol, fakulte = await db.user_scope(user["id"])
+    try:
+        belgeler = await db.list_documents("duyuru", rol, fakulte, limit, offset)
+        ilk = await db.first_chunks([b["id"] for b in belgeler])
+    except Exception:
+        log.exception("Duyurular okunamadı")
+        raise HTTPException(503, "Duyurular şu an alınamıyor")
+    return [{"id": b["id"], "baslik": b["baslik"], "tarih": b.get("yayin_tarihi"),
+             "ozet": ozet_uret(ilk.get(b["id"], ""), b["baslik"]), "kaynak_url": b.get("kaynak_url")}
+            for b in belgeler]
 
 
 # ---------------------------------------------------------------- Sohbet

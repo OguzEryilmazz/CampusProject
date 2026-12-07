@@ -1,4 +1,5 @@
 """API yanıt modelleri. /docs sayfasındaki örnekler ve alan açıklamaları buradan gelir."""
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -118,3 +119,11 @@ class ChatOut(BaseModel):
     cevap: str
     kaynaklar: list[ChatKaynak] = Field(default_factory=list, description="Doküman aramasından gelen kaynaklar (en fazla 3); arama yapılmadıysa boş")
     araclar: list[str] = Field(description="Cevap için çağrılan araçların adları", examples=[["ders_programim_getir"]])
+
+
+class DuyuruOut(BaseModel):
+    id: int
+    baslik: str
+    tarih: date | None = Field(None, description="Yayın tarihi (yoksa null)")
+    ozet: str = Field("", description="Duyuru metninin ilk kısmı (en fazla ~200 karakter)")
+    kaynak_url: str | None = Field(None, description="Resmî sayfa; uygulamada 'Kaynağı aç' bağlantısı")
