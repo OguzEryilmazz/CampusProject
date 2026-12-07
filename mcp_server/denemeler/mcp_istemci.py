@@ -14,6 +14,16 @@ class McpAracIstemcisi:
     async def __aexit__(self, *a):
         return await self._c.__aexit__(*a)
 
+    @property
+    def talimat(self) -> str:
+        """Sunucunun kimliği: araç kullanım kuralları (initialize cevabından)."""
+        # Yeni fastmcp: client.instructions. Eski sürümler: initialize_result.instructions.
+        t = getattr(self._c, "instructions", None)
+        if t is None:
+            sonuc = getattr(self._c, "initialize_result", None)
+            t = getattr(sonuc, "instructions", None) if sonuc else None
+        return t or ""
+
     async def araclar(self) -> list[dict]:
         return [{"name": t.name, "description": t.description,
                  "inputSchema": getattr(t, "input_schema", None) or t.inputSchema}  # eski/yeni fastmcp

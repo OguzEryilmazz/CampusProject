@@ -14,7 +14,7 @@ Mobil uygulama ──▶ (sohbet ucu, planlandı) ──▶ LLM
                                                  │ REST, aynı Bearer token
                                                  ▼
                                       FastAPI backend (:8000) ──▶ Supabase, EGO
-```
+```git status --short
 
 - **Taşıma:** Streamable HTTP, adres `/mcp`. Sunucu 7/24 açık çalışır.
 - **Kimlik:** her istekte `Authorization: Bearer <Supabase token>` gerekir. Token backend'e `GET /me` ile doğrulatılır, sonuç 60 sn önbelleğe alınır. Token sunucuda saklanmaz, önbellekte yalnızca SHA-256 özeti tutulur.

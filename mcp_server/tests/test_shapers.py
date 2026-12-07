@@ -99,3 +99,55 @@ def test_hafta_yalniz_dersi_olan_gunleri_listeler():
     c = shapers.ders_programi(PROGRAM, "hafta", datetime(2026, 11, 23, 8, 0, tzinfo=TZ))
     assert [g["gun_no"] for g in c["gunler"]] == [1, 3] and c["toplam_ders"] == 3
     assert c["gunler"][0]["dersler"][0]["baslik"] == "Algoritma"
+
+
+def test_kampus_hatti_yoksa_ipucu_verir_veri_yoksa_vermez():
+    d = {"durak_no": "1", "ad": "x", "bildirim_dk": 10, "filtre_aktif": True}
+    assert "durak_yaklasan_araclar" in shapers.favori_duraklar([{**d, "canli": []}])["duraklar"][0]["ipucu"]
+    assert "ipucu" not in shapers.favori_duraklar([{**d, "canli": [arac("a", 3)]}])["duraklar"][0]
+    assert "ipucu" not in shapers.favori_duraklar([{**d, "canli": [], "veri_alinamadi": True}])["duraklar"][0]
+    assert "ipucu" not in shapers.favori_duraklar([{**d, "filtre_aktif": False, "canli": []}])["duraklar"][0]
+
+
+# ---- sıradaki ders ----
+def _t(gun, saat, **kw):
+    return datetime(2026, 11, 23 + (gun - 1), *saat, tzinfo=TZ)  # 23 Kasım 2026 = Pazartesi
+
+
+def test_siradaki_ders_bugun_sonraki_ders_ve_devam_eden():
+    now = datetime(2026, 11, 23, 10, 0, tzinfo=TZ)  # Pazartesi 10:00; Algoritma 09:00-10:50 sürüyor
+    c = shapers.siradaki_ders(PROGRAM, now)
+    assert c["devam_eden_ders"]["baslik"] == "Algoritma" and c["devam_eden_ders"]["bitise_kalan_dakika"] == 50
+    s = c["siradaki_ders"]
+    assert s["baslik"] == "Veritabanı" and s["gun_etiketi"] == "bugun" and s["kac_dakika_sonra"] == 180
+
+
+def test_siradaki_ders_gun_bitince_ertesi_derse_gecer():
+    now = datetime(2026, 11, 23, 16, 0, tzinfo=TZ)  # Pazartesi dersleri bitti
+    s = shapers.siradaki_ders(PROGRAM, now)["siradaki_ders"]
+    assert s["baslik"] == "Ağlar" and s["gun_adi"] == "Çarşamba" and s["gun_etiketi"] == "Çarşamba"
+    assert s["tarih"] == "2026-11-25" and s["kac_dakika_sonra"] == 2 * 1440 + 600 - 960
+
+
+def test_siradaki_ders_yarin_etiketi_ve_pazardan_pazartesiye_sarar():
+    now = datetime(2026, 11, 29, 20, 0, tzinfo=TZ)  # Pazar akşamı
+    s = shapers.siradaki_ders(PROGRAM, now)["siradaki_ders"]
+    assert s["baslik"] == "Algoritma" and s["gun_etiketi"] == "yarin" and s["kac_dakika_sonra"] == 13 * 60
+
+
+def test_siradaki_ders_ayni_gun_gelecek_hafta():
+    only = [PROGRAM[1]]  # yalnızca Pazartesi 09:00
+    now = datetime(2026, 11, 23, 12, 0, tzinfo=TZ)
+    s = shapers.siradaki_ders(only, now)["siradaki_ders"]
+    assert s["tarih"] == "2026-11-30" and s["kac_dakika_sonra"] == 7 * 1440 + 540 - 720
+
+
+def test_siradaki_ders_program_bos():
+    c = shapers.siradaki_ders([], datetime(2026, 11, 23, 12, 0, tzinfo=TZ))
+    assert c == {"bulundu": False, "devam_eden_ders": None, "siradaki_ders": None}
+
+
+def test_dersin_basladigi_dakika_siradaki_sayilmaz():
+    now = datetime(2026, 11, 23, 9, 0, tzinfo=TZ)  # tam başlangıç: ders devam ediyor, sıradaki Veritabanı
+    c = shapers.siradaki_ders(PROGRAM, now)
+    assert c["devam_eden_ders"]["baslik"] == "Algoritma" and c["siradaki_ders"]["baslik"] == "Veritabanı"

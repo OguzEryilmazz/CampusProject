@@ -87,3 +87,41 @@ def test_ders_programi_bugun_icin_yalniz_o_gunu_ister(sahte_backend):
 def test_ders_programi_hata_gövdesi(sahte_backend):
     sahte_backend(json_yanit({"detail": "x"}, 401))
     assert calistir(araclar.ders_programim_getir("bugun"))["hata_kodu"] == "TOKEN_GECERSIZ"
+
+
+def _yonlendir(tablo):
+    def handler(request):
+        return httpx.Response(200, json=tablo[request.url.path])
+    return handler
+
+
+PROGRAM_JSON = [{"gun": 1, "baslangic": "09:00:00", "bitis": "10:50:00", "baslik": "Algoritma", "yer": "B1"}]
+DURAK_JSON = [{"durak_no": "12579", "ad": "Ev", "bildirim_dk": 10, "filtre_aktif": True, "canli": [
+    {"hat_no": "115-1", "hat_ad": "K", "arac_no": "2", "dakika": 10, "geliyor": False},
+    {"hat_no": "114-1", "hat_ad": "K", "arac_no": "1", "dakika": 5, "geliyor": False}]}]
+
+
+def test_siradaki_dersim_getir(sahte_backend):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    istekler = sahte_backend(_yonlendir({"/me/schedule": PROGRAM_JSON}))
+    c = calistir(araclar.siradaki_dersim_getir(datetime(2026, 11, 23, 8, 0, tzinfo=ZoneInfo("Europe/Istanbul"))))
+    assert c["siradaki_ders"]["baslik"] == "Algoritma" and c["siradaki_ders"]["kac_dakika_sonra"] == 60
+    assert dict(istekler[0].url.params) == {}  # tüm hafta istenir, süzme MCP'de
+
+
+def test_okula_gelis_ozeti_ders_ve_duraklari_birlestirir(sahte_backend):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    sahte_backend(_yonlendir({"/me/schedule": PROGRAM_JSON, "/me/stops": DURAK_JSON}))
+    c = calistir(araclar.okula_gelis_ozeti(datetime(2026, 11, 23, 8, 0, tzinfo=ZoneInfo("Europe/Istanbul"))))
+    assert c["siradaki_ders"]["baslangic"] == "09:00" and c["toplam_durak"] == 1
+    assert [a["hat_no"] for a in c["duraklar"][0]["araclar"]] == ["114-1", "115-1"]  # en yakın önce
+    assert "yetişip" in c["hatirlatma"]
+
+
+def test_okula_gelis_ozeti_bir_uc_hata_verirse_hata_govdesi(sahte_backend):
+    def handler(request):
+        return httpx.Response(401 if request.url.path == "/me/stops" else 200, json=PROGRAM_JSON)
+    sahte_backend(handler)
+    assert calistir(araclar.okula_gelis_ozeti())["hata_kodu"] == "TOKEN_GECERSIZ"

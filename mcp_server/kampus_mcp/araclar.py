@@ -1,4 +1,5 @@
 """Araç iş mantığı: backend çağrısı + yanıt şekillendirme. MCP kaydı server.py'dedir."""
+import asyncio
 from datetime import datetime
 
 from . import config, shapers
@@ -52,4 +53,21 @@ async def ders_programim_getir(kapsam: str = "bugun", simdi: datetime | None = N
         if kapsam in ("bugun", "yarin"):
             params = {"gun": shapers.hedef_gun(kapsam, now)[0]}
         return shapers.ders_programi(await backend_get("/me/schedule", params), kapsam, now)
+    return await _guvenli(is_)
+
+
+async def siradaki_dersim_getir(simdi: datetime | None = None) -> dict:
+    async def is_():
+        return shapers.siradaki_ders(await backend_get("/me/schedule"), simdi or datetime.now(config.TZ))
+    return await _guvenli(is_)
+
+
+async def okula_gelis_ozeti(simdi: datetime | None = None) -> dict:
+    async def is_():
+        program, duraklar = await asyncio.gather(backend_get("/me/schedule"), backend_get("/me/stops"))
+        sonuc = shapers.siradaki_ders(program, simdi or datetime.now(config.TZ))
+        sonuc.update(shapers.favori_duraklar(duraklar))
+        sonuc["hatirlatma"] = ("Yalnızca durağa kalan süre bilinir; kampüse varış süresi bilinmez, "
+                               "yetişip yetişilemeyeceği söylenmez.")
+        return sonuc
     return await _guvenli(is_)

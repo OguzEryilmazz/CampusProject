@@ -125,3 +125,11 @@ def test_olay_yalniz_ad_ve_argumanlari_bildirir():
     model = SahteModel(cagri_yaniti(("a", "x", {"q": 1})), metin_yaniti("ok"))
     calistir(cevapla("?", [], model, SahteMcp({"x": {"gizli": "sonuc"}}), ARACLAR, SIMDI, olay=lambda *a: olaylar.append(a)))
     assert olaylar == [("x", {"q": 1})]
+
+
+def test_sunucu_talimati_sistem_talimatina_eklenir():
+    assert "SUNUCU-KURALI" in sistem_talimati(SIMDI, "SUNUCU-KURALI")
+    assert "Araç sunucusunun kullanım kuralları" not in sistem_talimati(SIMDI)
+    model = SahteModel(metin_yaniti("ok"))
+    calistir(cevapla("?", [], model, SahteMcp(), ARACLAR, SIMDI, sunucu_talimati="SUNUCU-KURALI"))
+    assert "SUNUCU-KURALI" in model.gorulen[0][1].system_instruction

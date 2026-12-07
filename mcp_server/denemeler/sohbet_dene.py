@@ -14,6 +14,8 @@ import getpass
 import os
 import sys
 
+from google.genai import errors
+
 from .cekirdek import cevapla, deklarasyonlar
 from .gemini_model import GeminiModel
 from .mcp_istemci import McpAracIstemcisi
@@ -38,9 +40,20 @@ async def main():
         araclar = deklarasyonlar(await mcp.araclar())
         print(f"MCP'den {len(araclar[0].function_declarations)} araç alındı.\n")
 
+        gecmis_onceki = 0
+
         async def sor(soru):
-            yanit = await cevapla(soru, gecmis, model, mcp, araclar,
-                                  olay=lambda ad, args: print(f"  [araç] {ad} {args}"))
+            nonlocal gecmis_onceki
+            gecmis_onceki = len(gecmis)
+            try:
+                yanit = await cevapla(soru, gecmis, model, mcp, araclar,
+                                      olay=lambda ad, args: print(f"  [araç] {ad} {args}"),
+                                      sunucu_talimati=mcp.talimat)
+            except errors.APIError as e:
+                # Gemini hatası: kısa özet göster, sohbeti çökertme. Başarısız tur geçmişten çıkarılır.
+                del gecmis[gecmis_onceki:]
+                print(f"\nGemini hatası ({getattr(e, 'code', '?')} {e.status}): {e.message}\n")
+                return
             print(f"\nAsistan: {yanit}\n")
 
         if a.tek:
