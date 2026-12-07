@@ -276,7 +276,7 @@ def _chat_siniri_asildi(kullanici_id: str) -> int:
     """Sınır aşıldıysa kaç saniye sonra tekrar denenebileceğini, aşılmadıysa 0 döndürür ve isteği sayar."""
     simdi = time.monotonic()
     q = _chat_kayit.setdefault(kullanici_id, deque())
-    while q and simdi - q[0] > CHAT_PENCERE_SN:
+    while q and simdi - q[0] >= CHAT_PENCERE_SN:
         q.popleft()
     if len(q) >= CHAT_LIMIT:
         return max(1, int(CHAT_PENCERE_SN - (simdi - q[0])))
