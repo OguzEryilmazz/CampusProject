@@ -24,6 +24,16 @@ Yalnızca https, `robots.txt`'e uyulur, istekler arası 1 sn bekleme, kimlikli U
 2. Gerçek yazma (`.env` dolu olmalı): `python -m kaynak_hazirla.web.guncelle`
 3. Otomatik çalışma için GitHub → Settings → Secrets and variables → Actions içine `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` ekle.
 
+## Site kontrolü (önce bunu çalıştır)
+```powershell
+python -m kaynak_hazirla.web.kontrol https://oidb.ankara.edu.tr https://tto.ankara.edu.tr
+```
+Her site için robots.txt kuralını, WordPress API'sinin ve RSS'in durumunu gösterir. Çekme yalnızca robots.txt izin veren ve otomatik
+istemciyi kabul eden sitelerde yapılır. İzin yoksa (YASAK) ya da site 403 veriyorsa başka yoldan girilmez; site sahibinden izin istenir.
+
+Durum (7 Aralık 2026): `oidb.ankara.edu.tr` genel botlara robots.txt ile izin vermiyor; `ubys.ankara.edu.tr` (ana site API'si) otomatik
+istemciye 403 veriyor. İkisi için izin bekleniyor.
+
 ## Bilinen sınırlar
 - GitHub **zamanlanmış** işleri yalnızca varsayılan dalda (`main`) çalıştırır. Workflow dosyası `main`'e birleşmeden günlük çalışma başlamaz; o zamana kadar elle (yukarıdaki komut) çalıştır.
 - Depo 60 gün hareketsiz kalırsa GitHub zamanlanmış işi kapatır.

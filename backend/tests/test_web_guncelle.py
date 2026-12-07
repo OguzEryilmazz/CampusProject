@@ -95,3 +95,26 @@ def test_ingest_degismeyen_atlanir_degisen_yenilenir():
     s3 = asyncio.run(tur([yazi(1, icerik="<p>Mazeret sınavları 19 Ocak'a ertelenmiştir.</p>")]))
     assert s3["durum"]["yazildi"] == 1 and len(db.docs) == 1      # aynı kaynak güncellendi, çoğalmadı
     assert any("19 Ocak" in c["icerik"] for c in db.chunks)
+
+
+def test_kontrol_robots_ve_api_durumlari():
+    from kaynak_hazirla.web import kontrol as k
+
+    def hizmet(robots, api_durum, api_json=None):
+        def h(req):
+            if req.url.path == "/robots.txt":
+                return httpx.Response(200, text=robots)
+            return httpx.Response(api_durum, json=api_json if api_json is not None else [])
+        return httpx.MockTransport(h)
+
+    async def calis(tr):
+        async with wp.Cekici(transport=tr, bekleme=0) as c:
+            return await k.kontrol(c, "https://site.example.edu.tr/")
+    acik = asyncio.run(calis(hizmet("User-agent: *\nDisallow:", 200, [{"id": 1, "link": "x"}])))
+    assert acik["wp_api"] == "AÇIK (WordPress)" and acik["robots"]["wp-json"] is True
+    yasak = asyncio.run(calis(hizmet("User-agent: *\nDisallow: /", 200)))
+    assert yasak["robots"]["ana sayfa"] is False and "izin vermiyor" in yasak["wp_api"]
+    engel = asyncio.run(calis(hizmet("User-agent: *\nDisallow:", 403)))
+    assert "engelli" in engel["wp_api"]
+    spa = asyncio.run(calis(hizmet("User-agent: *\nDisallow:", 200, {"x": 1})))
+    assert "WordPress değil" in spa["wp_api"]
