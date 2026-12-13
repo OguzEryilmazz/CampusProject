@@ -61,6 +61,9 @@ def main():
         if not siteler:
             raise SystemExit(f"Config içinde '{args.site}' adlı site yok")
 
+    if not siteler:
+        print("Config'te etkin site yok (izinli site eklenmedi); yapılacak bir şey yok.")
+        return
     db = embedder = None
     if not args.kuru:
         from app.config import service_role_key, supabase_url

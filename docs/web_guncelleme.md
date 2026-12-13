@@ -31,8 +31,7 @@ python -m kaynak_hazirla.web.kontrol https://oidb.ankara.edu.tr https://tto.anka
 Her site için robots.txt kuralını, WordPress API'sinin ve RSS'in durumunu gösterir. Çekme yalnızca robots.txt izin veren ve otomatik
 istemciyi kabul eden sitelerde yapılır. İzin yoksa (YASAK) ya da site 403 veriyorsa başka yoldan girilmez; site sahibinden izin istenir.
 
-Durum (7 Aralık 2026): `oidb.ankara.edu.tr` genel botlara robots.txt ile izin vermiyor; `ubys.ankara.edu.tr` (ana site API'si) otomatik
-istemciye 403 veriyor. İkisi için izin bekleniyor.
+Durum (13 Aralık 2026): izinli site bulunamadığı için `kaynaklar_web.json` boş ve günlük çalışma kapalı. Ayrıntı: `docs/kapsam_disi_kaynaklar.md`.
 
 ## Bilinen sınırlar
 - GitHub **zamanlanmış** işleri yalnızca varsayılan dalda (`main`) çalıştırır. Workflow dosyası `main`'e birleşmeden günlük çalışma başlamaz; o zamana kadar elle (yukarıdaki komut) çalıştır.

@@ -1,9 +1,11 @@
 name: Web duyurularını güncelle
 
 on:
-  schedule:
-    - cron: "0 4 * * *"      # her gün 07:00 (Türkiye saati)
-  workflow_dispatch:          # Actions sekmesinden elle de çalıştırılabilir
+  # Zamanlama kapalı: izin verilmiş etkin site yok (bkz. docs/kapsam_disi_kaynaklar.md). İzinli bir site
+  # backend/data/kaynaklar_web.json'a eklenince aşağıdaki iki satırın başındaki # işaretlerini kaldır.
+  # schedule:
+  #   - cron: "0 4 * * *"      # her gün 07:00 (Türkiye saati)
+  workflow_dispatch:          # Actions sekmesinden elle çalıştırılabilir
 
 concurrency:
   group: web-guncelle
