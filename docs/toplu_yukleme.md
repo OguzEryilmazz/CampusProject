@@ -34,3 +34,13 @@ staj-yonergesi.pdf;Staj Yönergesi;https://sgdb.ankara.edu.tr/...;2026-11-01
 ```
 `kaynak_url` doluysa asistan cevapta o bağlantıyı kaynak olarak gösterir (uygulamada Kaynaklar listesi). Boşsa kaynak yalnızca başlıktır.
 CSV'de olmayan dosyanın başlığı dosya adından üretilir.
+
+## Adres listesinden otomatik indirme (önerilen)
+Belgeleri elle indirmek yerine adreslerini `backend/data/kaynak_listesi.csv` dosyasına yaz; araç indirir, metne çevirir ve yükler.
+```powershell
+python -m kaynak_hazirla.liste_yukle data/kaynak_listesi.csv --kuru    # indirir ve gösterir, yazmaz
+python -m kaynak_hazirla.liste_yukle data/kaynak_listesi.csv           # gerçek yükleme
+```
+Satır başında `#` olan satırlar yok sayılır (B: eski tarihli kararlar ve C: bölüm belgeleri varsayılan olarak kapalı).
+Kurallar: yalnızca https, `robots.txt` izin vermiyorsa o belge atlanır ("indirilemedi" yazar), istekler arası 1 sn bekleme.
+`roller` sütunu boşsa belge herkese açıktır; personel belgeleri için `akademisyen|idari` yaz.

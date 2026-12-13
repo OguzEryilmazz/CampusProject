@@ -1,0 +1,34 @@
+baslik;kaynak_url;tur;roller;yayin_tarihi
+# ============ A) Etkin: görece güncel, öğrenci/personel için yararlı ============
+Ankara Üniversitesi Lisansüstü Eğitim-Öğretim Yönetmeliği (13.06.2024);https://nukbilimler.ankara.edu.tr/wp-content/uploads/sites/178/2024/11/Ankara-Universitesi-Lisansustu-Yonetmeligi-13-Haziran-2024.pdf;yonetmelik;;
+Lisansüstü Çalışmalarda Üretken Yapay Zekâ Araçlarının Kullanımı Yönergesi;https://sosbilens.ankara.edu.tr/wp-content/uploads/sites/271/2026/08/ANKARA-UNIVERSITESINDE-YURUTULEN-LISANSUSTU-CALISMALARDA-URETKEN-YAPAY-ZEKA-ARACLARININ-KULLANIMININ-USUL-VE-ESASLARINA-ILISKIN-YONERGE.pdf;yonerge;;
+Ankara Üniversitesi Akademik Performans Yönergesi;https://veri.ankara.edu.tr/wp-content/uploads/sites/395/2026/01/Akademik-Performans-Yönergesi.pdf;yonerge;akademisyen;
+Erasmus Yol Haritası 2026;https://www.erasmus.ankara.edu.tr/wp-content/uploads/sites/235/2026/04/Erasmus-Yol-Haritasi-2026-Yili.pdf;rehber;;
+Teknoloji Transfer Ofisi Tanıtım Kitapçığı;https://tto.ankara.edu.tr/wp-content/uploads/sites/423/2023/11/TTO-TANITIM-KITAPCIGI-1.pdf;rehber;;
+Teknoloji Transfer Ofisi FSMH Kitapçığı;https://tto.ankara.edu.tr/wp-content/uploads/sites/423/2023/11/FSMH-KITAPCIGI.pdf;rehber;;
+Personel Alımı Başvuru Kılavuzu (Akademik);https://pbs.ankara.edu.tr/assets/files/basvuru-kilavuzu-akademik.pdf;rehber;akademisyen|idari;
+Personel Alımı Başvuru Kılavuzu (İşçi);https://pbs.ankara.edu.tr/assets/files/basvuru-kilavuzu-isci.pdf;rehber;akademisyen|idari;
+# İdare Faaliyet Raporu uzun ve sayı doludur: genel sorularda alakasız sonuç getirirse bu satırı # ile kapat.
+Ankara Üniversitesi 2025 Yılı İdare Faaliyet Raporu;https://sgdb.ankara.edu.tr/wp-content/uploads/sites/172/2026/03/A.U._2025_Yili_Idare_Faaliyet_Raporu.pdf;rapor;;
+
+# ============ B) Devre dışı: eski tarihli Senato kararları. Güncel mi diye kontrol et, sonra # işaretini kaldır ============
+# Not: Aynı konuda birden çok sürüm varsa (örn. Uzaktan Öğretim 2013 ve 2014) yalnızca birini aç, yoksa eski ve yeni kural karışır.
+#Ankara Üniversitesi Öğrenci Toplulukları Yönergesi (2013);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/28.8.2013-Tarihli-Senato-Kararı-“Ankara-Üniversitesi-Öğrenci-Toplulukları-Yönergesi”hk.pdf;yonerge;;
+#Öğrenci Konseyi Öğrenci Temsilciliği Seçim Yönergesi (2014);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/11.11.2014-Tarihli-Senato-Kararı-“Ankara-Üniversitesi-Öğrenci-Konseyi-Öğrenci-Temsilciliği-Seçim-Usul-ve-Esaslarına-Dair-Yönerge-yeni-hali”-hk.pdf;yonerge;;
+#Engelsiz Ankara Üniversitesi Birimi Yönergesi (2013);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/18.6.2013-Tarihli-Senato-Kararı-“Engelsiz-Ankara-Üniversitesi-Birimi-Yönergesi”hk.pdf;yonerge;;
+#ÖRSEM İşletme Yönergesi (2014);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/12.5.2014-Tarihli-Senato-Kararı-“Ankara-Üniversitesi-Öğrenci-Rehabilitasyon-Sosyal-Spor-Eğitim-Uygulama-Mekan-ve-Tesislerinin-ÖRSEM-İşletme-Yönergesi”-hk..pdf;yonerge;;
+#Sosyal Tesisler İşletme Yönergesi (2012);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/25.12.2012-Tarihli-Senato-Kararı-“Ankara-Üniversitesi-Sosyal-Tesisler-İşletme-Yönergesi”.pdf;yonerge;;
+#Uzaktan Öğretim Yönergesi (17.06.2014);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/17.06.2014-Tarihli-Senato-Kararı-“Ankara-Üniversitesi-Uzaktan-Öğretim-Yönergesi”-hk.pdf;yonerge;;
+#Sınav Yönetim Merkezi (ASYM) Yönergesi (2014);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/10.10.2014-Tarihli-Senato-Kararı-“Ankara-Üniversitesi-Sınav-Yönetim-Merkezi-ASYM-Yönergesi”-hk.pdf;yonerge;;
+#Etik Kurulu Yönergesi (2015);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/07.07.2015-Tarihli-Senato-Karari-Ankara-Universitesi-Etik-Kurulu-Yonergesihk.pdf;yonerge;;
+#Erasmus Programı Uygulama Yönergesi (2014);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/10.10.2014-Tarihli-Senato-Kararı-“Ankara-Üniversitesi-Avrupa-Birliği-Erasmus-Programı-Uygulama-Yönergesi”-hk.pdf;yonerge;;
+#Kalite Güvencesi Yönergesi (2019);https://kalecikmyo.ankara.edu.tr/wp-content/uploads/sites/437/2019/05/Kalite-Guvencesi-Yonergesi-Ankara-Universitesi.pdf;yonerge;;
+#Hizmet İçi Eğitim Yönetmeliği (2014);https://www.ankara.edu.tr/wp-content/uploads/sites/6/2013/05/18.4.2014-Tarihli-Senato-Kararı-“Ankara-Üniversitesi-Hizmet-İçi-Eğitim-Yönetmeliği”-hk..pdf;yonetmelik;idari;
+#Akademik Personel Yurtiçi ve Yurtdışı Görevlendirme Yönergesi (2013);https://hte.ankara.edu.tr/wp-content/uploads/sites/151/2024/09/30.4.2013-Tarihli-Senato-Karari-Ankara-Universitesi-Akademik-Personel-Yurtici-Ve-Yurtdisi-Gorevlendirme-Yonergesi.pdf;yonerge;akademisyen;
+
+# ============ C) Bölümünle ilgili (Yazılım Mühendisliği), istersen aç ============
+#YMH Staj Kılavuzu;https://sw.eng.ankara.edu.tr/wp-content/uploads/sites/392/2026/04/YMH-Staj-Kilavuzu.pdf;rehber;;
+#YMH Staj Sıkça Sorulan Sorular;https://sw.eng.ankara.edu.tr/wp-content/uploads/sites/392/2026/04/YMH-Staj-SSS.docx.pdf;rehber;;
+#YMH Staj Raporu Yazım Kılavuzu;https://sw.eng.ankara.edu.tr/wp-content/uploads/sites/392/2026/04/YMH-Staj-Raporu-Yazim-Kilavuzu.pdf;rehber;;
+#YMH Mezuniyet Projesi Kılavuzu 2026;https://sw.eng.ankara.edu.tr/wp-content/uploads/sites/392/2026/09/YMH-MP-Mezuniyet-Projesi-Kilavuzu-2026.pdf;rehber;;
+#YMH Mezuniyet Projesi SSS 2026;https://sw.eng.ankara.edu.tr/wp-content/uploads/sites/392/2026/09/YMH-MP-Mezuniyet-Projesi-SSS-2026.pdf;rehber;;
