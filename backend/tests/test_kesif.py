@@ -43,7 +43,7 @@ def test_aday_satirlari_etkin_ve_kapali():
     ]), ["https://tto.example.edu.tr"])
     metin = "\n".join(cikti)
     assert durum["https://tto.example.edu.tr"] == "3 aday"
-    assert "\nStaj Yönergesi;https://tto.example.edu.tr/wp-content/uploads/1.pdf;yonerge;;2026-03-01" in metin
+    assert "\nStaj Yönergesi;https://tto.example.edu.tr/wp-content/uploads/1.pdf;yonerge;;2026-03-01;" in metin
     assert "\n#İhale Şartnamesi;" in metin          # tür belirsiz: kapalı
     assert "\n#Eski Yönetmelik;" in metin           # 2022'den eski: kapalı
 
@@ -61,7 +61,7 @@ def test_bilinen_adres_tekrar_eklenmez_ve_noktalivirgul_temizlenir():
                         ["https://tto.example.edu.tr"], bilinen={"https://tto.example.edu.tr/a.pdf"})
     metin = "\n".join(cikti)
     assert "a.pdf" not in metin and "b.pdf" in metin
-    assert all(l.count(";") == 4 for l in cikti[2:])
+    assert all(l.count(";") == 5 for l in cikti[2:])
 
 
 def test_pdf_olmayan_ve_http_adresler_elenir():
@@ -69,3 +69,10 @@ def test_pdf_olmayan_ve_http_adresler_elenir():
                                     medya(2, "Resim", url="https://tto.example.edu.tr/x.png")]),
                             ["https://tto.example.edu.tr"])
     assert durum["https://tto.example.edu.tr"] == "0 aday"
+
+
+def test_muhendislik_bolum_sitesi_fakulte_etiketi_alir():
+    assert kesif.fakulte_of("https://comp.eng.ankara.edu.tr/wp-content/x.pdf") == "Mühendislik"
+    assert kesif.fakulte_of("https://eee.ankara.edu.tr/x.pdf") == "Mühendislik"
+    assert kesif.fakulte_of("https://tto.ankara.edu.tr/x.pdf") == ""
+    assert kesif.satir({"baslik": "Staj Yönergesi", "url": "https://comp.eng.ankara.edu.tr/a.pdf", "tarih": "2026-02-01"}).endswith(";Mühendislik")

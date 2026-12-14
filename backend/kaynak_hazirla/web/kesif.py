@@ -70,12 +70,18 @@ async def pdf_adaylari(cekici: Cekici, taban: str) -> list[dict]:
     return out
 
 
+def fakulte_of(url: str) -> str:
+    """Mühendislik bölüm siteleri (*.eng.ankara.edu.tr, eee.ankara.edu.tr) belgeleri yalnız Mühendislik öğrencisine görünür."""
+    host = url.split("/")[2] if url.count("/") >= 2 else ""
+    return "Mühendislik" if host.endswith(".eng.ankara.edu.tr") or host == "eee.ankara.edu.tr" else ""
+
+
 def satir(a: dict) -> str:
     tur = tur_tahmin(a["baslik"])
     yil = int(a["tarih"][:4]) if a["tarih"][:4].isdigit() else 0
     acik = tur != "diger" and yil >= ESKI_YIL
     baslik = a["baslik"].replace(";", ",")
-    return f"{'' if acik else '#'}{baslik};{a['url']};{tur};;{a['tarih']}"
+    return f"{'' if acik else '#'}{baslik};{a['url']};{tur};;{a['tarih']};{fakulte_of(a['url'])}"
 
 
 def bilinen_adresler(yol: Path) -> set[str]:
@@ -85,7 +91,7 @@ def bilinen_adresler(yol: Path) -> set[str]:
 
 
 async def kesfet(cekici: Cekici, siteler: list[str], bilinen: set[str]) -> tuple[list[str], dict]:
-    cikti = ["baslik;kaynak_url;tur;roller;yayin_tarihi"]
+    cikti = ["baslik;kaynak_url;tur;roller;yayin_tarihi;fakulte"]
     durum: dict[str, str] = {}
     for s in siteler:
         try:
@@ -106,7 +112,9 @@ def siteleri_oku(yol: Path) -> list[str]:
 def main():
     args = sys.argv[1:]
     siteler = args if args else siteleri_oku(Path("data/izinli_siteler.txt"))
-    bilinen = bilinen_adresler(Path("data/kaynak_listesi.csv"))
+    bilinen = set()
+    for dosya in ("data/kaynak_listesi.csv", "data/kaynak_listesi_ek.csv"):   # zaten listede olanlar tekrar aday olmasın
+        bilinen |= bilinen_adresler(Path(dosya))
 
     async def calis():
         async with Cekici() as c:
