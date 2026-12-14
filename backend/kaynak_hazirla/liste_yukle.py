@@ -4,7 +4,7 @@ Kullanım (backend klasöründen):
   python -m kaynak_hazirla.liste_yukle data/kaynak_listesi.csv --kuru     # indirir, yüklemez, ne bulduğunu gösterir
   python -m kaynak_hazirla.liste_yukle data/kaynak_listesi.csv            # gerçek yükleme
 
-CSV sütunları (ayraç ; ya da ,):  baslik ; kaynak_url ; tur ; roller ; yayin_tarihi
+CSV sütunları (ayraç ; ya da ,):  baslik ; kaynak_url ; tur ; roller ; yayin_tarihi [; fakulte]  (fakulte isteğe bağlı: yalnız o fakültenin öğrencisi görür)
   roller: boş = herkese açık; yoksa | ile ayır (ogrenci|akademisyen|idari). yayin_tarihi isteğe bağlı (YYYY-AA-GG).
   # ile başlayan satır yok sayılır (devre dışı bırakmak için).
 Kurallar: yalnızca https, robots.txt'e uyulur (izin yoksa o belge atlanır), istekler arası bekleme, kimlikli User-Agent.
@@ -69,7 +69,7 @@ async def yukle(db, embedder, satirlar, cekici, kuru=False) -> dict[str, str]:
                 sonuc[url] = "metin yok (taranmış PDF olabilir)"
                 continue
             girdi = {"baslik": s.get("baslik") or url.rsplit("/", 1)[-1], "tur": s.get("tur") or "yonerge",
-                     "roller": sorted(x for x in s.get("roller", "").split("|") if x), "fakulte": None,
+                     "roller": sorted(x for x in s.get("roller", "").split("|") if x), "fakulte": s.get("fakulte") or None,
                      "kaynak_url": url, "yayin_tarihi": s.get("yayin_tarihi") or None, "metin": metin}
             sonuc[url] = (f"hazır ({len(metin)} karakter) → {girdi['baslik']}" if kuru
                           else await ingest_source(db, embedder, girdi))

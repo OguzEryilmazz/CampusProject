@@ -82,3 +82,12 @@ def test_kuru_yazmaz(tmp_path, monkeypatch):
     db = FakeDb()
     s = calis(hizmet(monkeypatch), ly.satirlari_oku(p), db, None, kuru=True)
     assert s["https://x.example.edu.tr/a.pdf"].startswith("hazır") and db.docs == {}
+
+
+def test_fakulte_sutunu_belgeye_yazilir(tmp_path, monkeypatch):
+    p = tmp_path / "f.csv"
+    p.write_text("baslik;kaynak_url;tur;roller;yayin_tarihi;fakulte\nBölüm Kılavuzu;https://x.example.edu.tr/a.pdf;rehber;;2026-01-05;Mühendislik\n", encoding="utf-8")
+    db, emb = FakeDb(), FakeEmbedder()
+    s = calis(hizmet(monkeypatch), ly.satirlari_oku(p), db, emb)
+    assert list(s.values()) == ["yazildi"]
+    assert db.docs["https://x.example.edu.tr/a.pdf"]["fakulte"] == "Mühendislik"
