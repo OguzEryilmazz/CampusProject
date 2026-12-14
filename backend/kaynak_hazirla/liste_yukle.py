@@ -22,7 +22,7 @@ from .web.wp import Cekici, pdf_metni, temizle
 
 log = logging.getLogger("liste")
 MAX_BAYT = 30_000_000
-MIN_METIN = 40
+MIN_METIN = 400   # 265 karakterlik "belge" çoğunlukla taranmış PDF başlığıdır; indekse girmez
 
 
 def satirlari_oku(yol) -> list[dict]:

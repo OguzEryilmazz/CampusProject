@@ -6,7 +6,8 @@ from kaynak_hazirla import liste_yukle as ly
 from kaynak_hazirla.web import wp
 from tests.test_ingest import FakeDb, FakeEmbedder
 
-METIN = "Madde 1 - Bu yönerge kurum içi hizmetlerin yürütülmesine ilişkin usul ve esasları düzenler."
+METIN = "Madde 1 - Bu yönerge kurum içi hizmetlerin yürütülmesine ilişkin usul ve esasları düzenler. " * 6
+KISA = "Başvuru İlkeleri"   # taranmış PDF'lerden çıkan başlık kalıntısı
 CSV = """baslik;kaynak_url;tur;roller;yayin_tarihi
 Hizmet Yönergesi;https://x.example.edu.tr/a.pdf;yonerge;akademisyen|idari;2026-01-05
 # Devre dışı;https://x.example.edu.tr/devre-disi.pdf;yonerge;;
@@ -14,12 +15,13 @@ Duyuru Sayfası;https://x.example.edu.tr/duyuru;duyuru;;
 Yasak Belge;https://x.example.edu.tr/gizli/b.pdf;yonerge;;
 Bulunamayan;https://x.example.edu.tr/yok.pdf;yonerge;;
 Taranmış;https://x.example.edu.tr/tarama.pdf;yonerge;;
+Kısa;https://x.example.edu.tr/kisa.pdf;yonerge;;
 Zip;https://x.example.edu.tr/a.zip;yonerge;;
 """
 
 
 def hizmet(monkeypatch):
-    monkeypatch.setattr(wp, "pdf_metni", lambda b: METIN if b == b"%PDF-ok" else "")
+    monkeypatch.setattr(wp, "pdf_metni", lambda b: METIN if b == b"%PDF-ok" else (KISA if b == b"%PDF-kisa" else ""))
     monkeypatch.setattr(ly, "pdf_metni", wp.pdf_metni)
 
     def h(req):
@@ -30,6 +32,8 @@ def hizmet(monkeypatch):
             return httpx.Response(200, content=b"%PDF-ok", headers={"content-type": "application/pdf"})
         if p == "/tarama.pdf":
             return httpx.Response(200, content=b"%PDF-bos", headers={"content-type": "application/pdf"})
+        if p == "/kisa.pdf":
+            return httpx.Response(200, content=b"%PDF-kisa", headers={"content-type": "application/pdf"})
         if p == "/duyuru":
             return httpx.Response(200, text=f"<html><body><p>{METIN}</p></body></html>", headers={"content-type": "text/html; charset=utf-8"})
         if p == "/a.zip":
@@ -49,7 +53,7 @@ def test_csv_oku(tmp_path):
     p = tmp_path / "l.csv"
     p.write_text(CSV, encoding="utf-8-sig")
     s = ly.satirlari_oku(p)
-    assert [x["baslik"] for x in s] == ["Hizmet Yönergesi", "Duyuru Sayfası", "Yasak Belge", "Bulunamayan", "Taranmış", "Zip"]
+    assert [x["baslik"] for x in s] == ["Hizmet Yönergesi", "Duyuru Sayfası", "Yasak Belge", "Bulunamayan", "Taranmış", "Kısa", "Zip"]
     assert s[0]["roller"] == "akademisyen|idari" and s[0]["yayin_tarihi"] == "2026-01-05"
 
 
@@ -63,6 +67,7 @@ def test_durumlar_ve_yazma(tmp_path, monkeypatch):
     assert d["b.pdf"].startswith("indirilemedi")            # robots.txt yasağına uyuldu
     assert d["yok.pdf"].startswith("indirilemedi")          # 404
     assert d["tarama.pdf"].startswith("metin yok")
+    assert d["kisa.pdf"].startswith("metin yok")            # 400 karakterden kısa: yalnızca başlık kalıntısı
     assert d["a.zip"].startswith("desteklenmeyen")
     belge = db.docs["https://x.example.edu.tr/a.pdf"]
     assert belge["roller"] == ["akademisyen", "idari"] and belge["tur"] == "yonerge" and belge["yayin_tarihi"] == "2026-01-05"
