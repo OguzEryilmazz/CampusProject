@@ -137,7 +137,8 @@ class Db:
         for i in range(0, len(rows), batch):
             r = await self.http.post(f"{self.base}/doc_chunks", json=rows[i:i + batch],
                                      headers={**self.headers, "Prefer": "return=minimal"})
-            r.raise_for_status()
+            if r.status_code >= 400:   # gövde (PostgREST'in hata nedeni) kaybolmasın
+                raise httpx.HTTPStatusError(f"{r.status_code}: {r.text[:300]}", request=r.request, response=r)
 
     async def match_chunks(self, embedding, k, rol, fakulte):
         r = await self.http.post(f"{self.base}/rpc/match_chunks", headers=self.headers, json={
