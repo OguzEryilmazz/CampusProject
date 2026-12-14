@@ -13,3 +13,5 @@ tools/probe_out/
 
 # toplu yükleme için indirilen belgeler (git dışı)
 backend/data/toplu/
+backend/aktif.txt
+backend/data/kesif_adaylari.csv
