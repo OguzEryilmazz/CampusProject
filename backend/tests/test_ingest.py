@@ -133,3 +133,31 @@ async def test_saglayici_degisince_kaynak_yeniden_vektorlenir(tmp_path):
     assert await ingest_source(db, FakeEmbedder("openai:a"), entry, tmp_path) == "yazildi"
     assert await ingest_source(db, FakeEmbedder("openai:a"), entry, tmp_path) == "atlandi"
     assert await ingest_source(db, FakeEmbedder("gemini:b@1536"), entry, tmp_path) == "yazildi"
+
+async def test_pdf_nul_karakteri_parcalara_girmez(tmp_path):
+    db, emb = FakeDb(), FakeEmbedder()
+    entry = {"baslik": "T", "tur": "rehber", "roller": [], "metin": "Madde 1 – Bir\x00 iki.\x07\n\nMadde 2 – Üç\ud800 dört."}
+    assert await ingest_source(db, emb, entry) == "yazildi"
+    assert db.chunks and all("\x00" not in c["icerik"] and "\x07" not in c["icerik"] and "\ud800" not in c["icerik"] for c in db.chunks)
+
+
+class KirilanDb(FakeDb):
+    """Parça yazımı ilk seferde (ağ/400 hatası gibi) patlar."""
+    hata = True
+
+    async def insert_chunks(self, rows):
+        if self.hata:
+            raise RuntimeError("400 Bad Request")
+        await super().insert_chunks(rows)
+
+
+async def test_parca_yazimi_patlarsa_belge_bitmemis_sayilir_ve_yeniden_denenir(tmp_path):
+    db, emb = KirilanDb(), FakeEmbedder()
+    entry = {"baslik": "T", "tur": "rehber", "roller": [], "kaynak_url": "https://x.edu.tr/t", "metin": "Madde 1 – Bir.\n\nMadde 2 – İki."}
+    with pytest.raises(RuntimeError):
+        await ingest_source(db, emb, entry)
+    assert db.docs["https://x.edu.tr/t"]["icerik_hash"] == ""        # "atlandı" sayılmasın
+    db.hata = False
+    assert await ingest_source(db, emb, entry) == "yazildi"          # yeniden denendi
+    assert db.chunks and db.docs["https://x.edu.tr/t"]["icerik_hash"] != ""
+    assert await ingest_source(db, emb, entry) == "atlandi"

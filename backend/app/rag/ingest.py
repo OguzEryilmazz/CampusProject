@@ -7,6 +7,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 import logging
 import os
 from html.parser import HTMLParser
@@ -59,6 +60,14 @@ def read_source(path):
     raise ValueError(f"Desteklenmeyen dosya türü: {ext}")
 
 
+_KONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]")
+
+
+def temiz_metin(metin: str) -> str:
+    """PDF'ten gelen NUL ve diğer kontrol karakterlerini atar (PostgreSQL \\u0000'ı metin olarak kabul etmez)."""
+    return _KONTROL.sub("", metin)
+
+
 def _vec(v):
     return "[" + ",".join(f"{x:.6f}" for x in v) + "]"
 
@@ -67,6 +76,7 @@ async def ingest_source(db, embedder, entry, base_dir="."):
     """Tek kaynağı işler. 'atlandi' | 'yazildi' | 'bos' döner."""
     # "metin" verilmişse (web'den çekilen duyuru) dosya okunmaz; yoksa "dosya" okunur
     text = entry["metin"] if entry.get("metin") is not None else read_source(Path(base_dir) / entry["dosya"])
+    text = temiz_metin(text)
     meta = {
         "baslik": entry["baslik"], "tur": entry.get("tur", "duyuru"),
         "roller": sorted(entry.get("roller", [])), "fakulte": entry.get("fakulte"),
@@ -86,11 +96,13 @@ async def ingest_source(db, embedder, entry, base_dir="."):
         return "bos"
     vektorler = await embedder.embed([p["icerik"] for p in parcalar], kind="document")  # önce vektörle, sonra eskiyi sil
 
-    doc_id = await db.upsert_document({
+    belge = {
         "kaynak_id": kaynak_id, "kaynak_url": meta["kaynak_url"], "baslik": meta["baslik"],
         "tur": meta["tur"], "roller": meta["roller"], "fakulte": meta["fakulte"],
-        "yayin_tarihi": meta["yayin_tarihi"], "icerik_hash": digest,
-    })
+        "yayin_tarihi": meta["yayin_tarihi"],
+    }
+    # Hash'i parçalar yazıldıktan SONRA kaydet: parça yazımı hata verirse belge "bitmemiş" kalır ve sonraki çalıştırmada yeniden denenir
+    doc_id = await db.upsert_document({**belge, "icerik_hash": ""})
     if mevcut:  # yeni doküman değilse eski parçaları sil
         await db.delete_chunks(doc_id)
     await db.insert_chunks([{
@@ -98,6 +110,7 @@ async def ingest_source(db, embedder, entry, base_dir="."):
         "embedding": _vec(v), "roller": meta["roller"], "fakulte": meta["fakulte"],
         "baslik": meta["baslik"], "kaynak_url": meta["kaynak_url"],
     } for i, (p, v) in enumerate(zip(parcalar, vektorler))])
+    await db.upsert_document({**belge, "icerik_hash": digest})
     log.info("  %s: %d parça yazıldı", meta["baslik"], len(parcalar))
     return "yazildi"
 
