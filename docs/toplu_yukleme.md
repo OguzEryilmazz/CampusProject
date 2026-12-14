@@ -44,3 +44,12 @@ python -m kaynak_hazirla.liste_yukle data/kaynak_listesi.csv           # gerçek
 Satır başında `#` olan satırlar yok sayılır (B: eski tarihli kararlar ve C: bölüm belgeleri varsayılan olarak kapalı).
 Kurallar: yalnızca https, `robots.txt` izin vermiyorsa o belge atlanır ("indirilemedi" yazar), istekler arası 2 sn bekleme.
 `roller` sütunu boşsa belge herkese açıktır; personel belgeleri için `akademisyen|idari` yaz.
+
+## PDF keşfi (izinli sitelerde otomatik aday listesi)
+```powershell
+python -m kaynak_hazirla.web.kesif            # data/izinli_siteler.txt içindeki siteler
+python -m kaynak_hazirla.liste_yukle data/kesif_adaylari.csv --kuru
+```
+Araç her sitenin robots.txt'ine bakar, izin varsa WordPress'in herkese açık medya listesinden (`/wp-json/wp/v2/media`) PDF'leri toplar ve
+`data/kesif_adaylari.csv` yazar. Yönetmelik/yönerge/rehber görünenler etkin, diğerleri ve 2022'den eski olanlar `#` ile kapalı gelir;
+`kaynak_listesi.csv`'de zaten olan adresler eklenmez. Yüklemeden önce dosyayı gözden geçir. İzin vermeyen ya da engelleyen site atlanır.

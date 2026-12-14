@@ -1,0 +1,71 @@
+"""PDF keşif aracı: sahte HTTP ile (gerçek siteye gitmez)."""
+import asyncio
+
+import httpx
+
+from kaynak_hazirla.web import kesif, wp
+
+
+def medya(i, baslik, url=None, tarih="2026-03-01T10:00:00"):
+    return {"id": i, "source_url": url or f"https://tto.example.edu.tr/wp-content/uploads/{i}.pdf",
+            "title": {"rendered": baslik}, "date": tarih}
+
+
+def sunucu(medyalar, robots="User-agent: *\nDisallow: /wp-admin/", toplam_sayfa="1", durum=200):
+    def handler(req: httpx.Request):
+        if req.url.path == "/robots.txt":
+            return httpx.Response(200, text=robots)
+        if req.url.path == "/wp-json/wp/v2/media":
+            return httpx.Response(durum, json=medyalar, headers={"X-WP-TotalPages": toplam_sayfa})
+        return httpx.Response(404)
+    return httpx.MockTransport(handler)
+
+
+def calistir(transport, siteler, bilinen=frozenset()):
+    async def f():
+        async with wp.Cekici(transport=transport, bekleme=0) as c:
+            return await kesif.kesfet(c, siteler, set(bilinen))
+    return asyncio.run(f())
+
+
+def test_tur_tahmini_turkce_harflerle():
+    assert kesif.tur_tahmin("Lisansüstü Eğitim-Öğretim YÖNETMELİĞİ") == "yonetmelik"
+    assert kesif.tur_tahmin("Öğrenci Toplulukları Yönergesi") == "yonerge"
+    assert kesif.tur_tahmin("Staj Kılavuzu") == "rehber"
+    assert kesif.tur_tahmin("2025 Faaliyet Raporu") == "diger"
+
+
+def test_aday_satirlari_etkin_ve_kapali():
+    cikti, durum = calistir(sunucu([
+        medya(1, "Staj Yönergesi"),
+        medya(2, "İhale Şartnamesi"),
+        medya(3, "Eski Yönetmelik", tarih="2015-01-01T00:00:00"),
+    ]), ["https://tto.example.edu.tr"])
+    metin = "\n".join(cikti)
+    assert durum["https://tto.example.edu.tr"] == "3 aday"
+    assert "\nStaj Yönergesi;https://tto.example.edu.tr/wp-content/uploads/1.pdf;yonerge;;2026-03-01" in metin
+    assert "\n#İhale Şartnamesi;" in metin          # tür belirsiz: kapalı
+    assert "\n#Eski Yönetmelik;" in metin           # 2022'den eski: kapalı
+
+
+def test_robots_yasaksa_site_atlanir_ve_medya_istenmez():
+    cikti, durum = calistir(sunucu([medya(1, "X Yönergesi")], robots="User-agent: *\nDisallow: /"),
+                            ["https://tto.example.edu.tr"])
+    assert durum["https://tto.example.edu.tr"].startswith("atlandı")
+    assert len(cikti) == 1                           # yalnızca başlık satırı
+
+
+def test_bilinen_adres_tekrar_eklenmez_ve_noktalivirgul_temizlenir():
+    cikti, _ = calistir(sunucu([medya(1, "A; B Yönergesi", url="https://tto.example.edu.tr/a.pdf"),
+                                medya(2, "Yeni Kılavuz", url="https://tto.example.edu.tr/b.pdf")]),
+                        ["https://tto.example.edu.tr"], bilinen={"https://tto.example.edu.tr/a.pdf"})
+    metin = "\n".join(cikti)
+    assert "a.pdf" not in metin and "b.pdf" in metin
+    assert all(l.count(";") == 4 for l in cikti[2:])
+
+
+def test_pdf_olmayan_ve_http_adresler_elenir():
+    cikti, durum = calistir(sunucu([medya(1, "Düz", url="http://tto.example.edu.tr/x.pdf"),
+                                    medya(2, "Resim", url="https://tto.example.edu.tr/x.png")]),
+                            ["https://tto.example.edu.tr"])
+    assert durum["https://tto.example.edu.tr"] == "0 aday"

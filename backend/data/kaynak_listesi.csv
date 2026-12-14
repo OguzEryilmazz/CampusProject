@@ -2,14 +2,14 @@ baslik;kaynak_url;tur;roller;yayin_tarihi
 # ============ A) Etkin: görece güncel, öğrenci/personel için yararlı ============
 Ankara Üniversitesi Lisansüstü Eğitim-Öğretim Yönetmeliği (13.06.2024);https://nukbilimler.ankara.edu.tr/wp-content/uploads/sites/178/2024/11/Ankara-Universitesi-Lisansustu-Yonetmeligi-13-Haziran-2024.pdf;yonetmelik;;
 Lisansüstü Çalışmalarda Üretken Yapay Zekâ Araçlarının Kullanımı Yönergesi;https://sosbilens.ankara.edu.tr/wp-content/uploads/sites/271/2026/08/ANKARA-UNIVERSITESINDE-YURUTULEN-LISANSUSTU-CALISMALARDA-URETKEN-YAPAY-ZEKA-ARACLARININ-KULLANIMININ-USUL-VE-ESASLARINA-ILISKIN-YONERGE.pdf;yonerge;;
-Ankara Üniversitesi Akademik Performans Yönergesi;https://veri.ankara.edu.tr/wp-content/uploads/sites/395/2026/01/Akademik-Performans-Yönergesi.pdf;yonerge;akademisyen;
+# (404: dosya yayından kalkmış, 15.12.2026) Akademik Performans Yönergesi;https://veri.ankara.edu.tr/wp-content/uploads/sites/395/2026/01/Akademik-Performans-Yönergesi.pdf;yonerge;akademisyen;
 Erasmus Yol Haritası 2026;https://www.erasmus.ankara.edu.tr/wp-content/uploads/sites/235/2026/04/Erasmus-Yol-Haritasi-2026-Yili.pdf;rehber;;
 Teknoloji Transfer Ofisi Tanıtım Kitapçığı;https://tto.ankara.edu.tr/wp-content/uploads/sites/423/2023/11/TTO-TANITIM-KITAPCIGI-1.pdf;rehber;;
 Teknoloji Transfer Ofisi FSMH Kitapçığı;https://tto.ankara.edu.tr/wp-content/uploads/sites/423/2023/11/FSMH-KITAPCIGI.pdf;rehber;;
 Personel Alımı Başvuru Kılavuzu (Akademik);https://pbs.ankara.edu.tr/assets/files/basvuru-kilavuzu-akademik.pdf;rehber;akademisyen|idari;
 Personel Alımı Başvuru Kılavuzu (İşçi);https://pbs.ankara.edu.tr/assets/files/basvuru-kilavuzu-isci.pdf;rehber;akademisyen|idari;
-# İdare Faaliyet Raporu uzun ve sayı doludur: genel sorularda alakasız sonuç getirirse bu satırı # ile kapat.
-Ankara Üniversitesi 2025 Yılı İdare Faaliyet Raporu;https://sgdb.ankara.edu.tr/wp-content/uploads/sites/172/2026/03/A.U._2025_Yili_Idare_Faaliyet_Raporu.pdf;rapor;;
+# İdare Faaliyet Raporu ~940 bin karakter, öğrenci sorularına yaramaz, aramaya gürültü katar: kapalı.
+#Ankara Üniversitesi 2025 Yılı İdare Faaliyet Raporu;https://sgdb.ankara.edu.tr/wp-content/uploads/sites/172/2026/03/A.U._2025_Yili_Idare_Faaliyet_Raporu.pdf;rapor;;
 
 # ============ B) Devre dışı: eski tarihli Senato kararları. Güncel mi diye kontrol et, sonra # işaretini kaldır ============
 # Not: Aynı konuda birden çok sürüm varsa (örn. Uzaktan Öğretim 2013 ve 2014) yalnızca birini aç, yoksa eski ve yeni kural karışır.

@@ -1,0 +1,11 @@
+# Keşif aracının bakacağı birim siteleri (WordPress). robots.txt izin vermeyen site araç tarafından atlanır.
+https://nukbilimler.ankara.edu.tr
+https://sosbilens.ankara.edu.tr
+https://veri.ankara.edu.tr
+https://www.erasmus.ankara.edu.tr
+https://tto.ankara.edu.tr
+https://sgdb.ankara.edu.tr
+https://sw.eng.ankara.edu.tr
+https://kurumsaliletisim.ankara.edu.tr
+https://ogrencidekanligi.ankara.edu.tr
+https://ardek.ankara.edu.tr
