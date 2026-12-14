@@ -27,6 +27,7 @@ from .rag.search import search as rag_search
 from .schemas import (DuyuruOut, ArrivalsOut, ChatIn, ChatOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
                       SearchOut, StopOut, TokenOut)
 from .scheduler import TZ, safe_run
+from .taslaklar import router_olustur as taslak_router
 
 VERSION = "0.4.0"
 
@@ -35,7 +36,7 @@ log = logging.getLogger("app")
 
 STATIC = Path(__file__).parent / "static"
 ego = EgoClient()
-state = {"db": None, "push": None, "embedder": None, "scheduler": False,
+state = {"db": None, "push": None, "embedder": None, "scheduler": False,"gonderici": None,
          "chat_model": None, "chat_mcp": None}   # chat_mcp: token -> MCP istemcisi (async bağlam yöneticisi)
 
 
@@ -129,6 +130,7 @@ def _db():
     if not state["db"]:
         raise HTTPException(503, "Sunucu ayarı eksik (service_role anahtarı)")
     return state["db"]
+app.include_router(taslak_router(_db, get_current_user, lambda: state["gonderici"]))
 
 
 # ---------------------------------------------------------------- Sistem

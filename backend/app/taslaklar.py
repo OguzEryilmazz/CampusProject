@@ -1,0 +1,184 @@
+"""Mail ve takvim taslakları (model taslak hazırlar, KULLANICI uygulamada onaylar).
+
+Güvenlik tasarımı:
+- Model/MCP yalnızca taslak OLUŞTURUR. Gönderme `POST /me/taslaklar/{id}/onayla` ile, uygulamadaki onay
+  düğmesinden gelir ve burada bir `gonderici` (mail/takvim sağlayıcısı) bağlı değilse reddedilir.
+- Taslak yalnızca sahibine görünür, 24 saat geçerlidir, günlük sayısı sınırlıdır.
+- Onay atomiktir: aynı taslak iki kez gönderilemez.
+"""
+import re
+from datetime import datetime, timedelta, timezone
+from typing import Literal, Protocol
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+TZ = ZoneInfo("Europe/Istanbul")
+GUNLUK_TASLAK_SINIRI = 20
+GECERLILIK = timedelta(hours=24)
+MAX_ETKINLIK_SURESI = timedelta(hours=24)
+EPOSTA = re.compile(r"^[^@\s<>,;()\[\]]{1,64}@[^@\s<>,;()\[\]]+\.[^@\s<>,;()\[\]]{2,}$")
+
+
+def _simdi() -> datetime:
+    return datetime.now(TZ)
+
+
+class GondermeHatasi(Exception):
+    """Sağlayıcı gönderemedi (kullanıcıya ayrıntı verilmez)."""
+
+
+class Gonderici(Protocol):
+    async def gonder(self, user_id: str, tur: str, icerik: dict) -> None: ...
+
+
+def _tek_satir(v: str, ad: str) -> str:
+    v = v.strip()
+    if "\n" in v or "\r" in v:
+        raise ValueError(f"{ad} tek satır olmalı")
+    return v
+
+
+class MailIn(BaseModel):
+    alici: list[str] = Field(min_length=1, max_length=5, description="1-5 e-posta adresi")
+    konu: str = Field(min_length=1, max_length=200)
+    govde: str = Field(min_length=1, max_length=5000)
+
+    @field_validator("alici")
+    @classmethod
+    def _alici(cls, v):
+        temiz = []
+        for a in v:
+            a = a.strip().lower()
+            if len(a) > 254 or not EPOSTA.match(a):
+                raise ValueError(f"Geçersiz e-posta adresi: {a[:60]}")
+            if a not in temiz:
+                temiz.append(a)
+        return temiz
+
+    @field_validator("konu")
+    @classmethod
+    def _konu(cls, v):
+        v = _tek_satir(v, "Konu")
+        if not v:
+            raise ValueError("Konu boş olamaz")
+        return v
+
+    @field_validator("govde")
+    @classmethod
+    def _govde(cls, v):
+        if not v.strip():
+            raise ValueError("Mail metni boş olamaz")
+        return v.strip()
+
+
+class TakvimIn(BaseModel):
+    baslik: str = Field(min_length=1, max_length=200)
+    baslangic: datetime = Field(description="ISO biçimi, saat dilimi yoksa Türkiye saati sayılır")
+    bitis: datetime
+    yer: str | None = Field(None, max_length=200)
+    aciklama: str | None = Field(None, max_length=2000)
+
+    @field_validator("baslik")
+    @classmethod
+    def _baslik(cls, v):
+        v = _tek_satir(v, "Başlık")
+        if not v:
+            raise ValueError("Başlık boş olamaz")
+        return v
+
+    @model_validator(mode="after")
+    def _zamanlar(self):
+        b = self.baslangic if self.baslangic.tzinfo else self.baslangic.replace(tzinfo=TZ)
+        e = self.bitis if self.bitis.tzinfo else self.bitis.replace(tzinfo=TZ)
+        self.baslangic, self.bitis = b.astimezone(TZ), e.astimezone(TZ)
+        if self.bitis <= self.baslangic:
+            raise ValueError("Bitiş, başlangıçtan sonra olmalı")
+        if self.bitis - self.baslangic > MAX_ETKINLIK_SURESI:
+            raise ValueError("Etkinlik en fazla 24 saat olabilir")
+        if self.baslangic < _simdi() - timedelta(minutes=5):
+            raise ValueError("Başlangıç geçmişte olamaz")
+        return self
+
+
+class TaslakOut(BaseModel):
+    id: int
+    tur: Literal["mail", "takvim"]
+    icerik: dict
+    durum: str = Field(description="taslak, onaylandi, gonderildi, iptal, hata")
+    olusturuldu: str
+    gecerlilik: str
+    gonderildi: str | None = None
+
+
+def _sec(row: dict) -> dict:
+    return {k: row.get(k) for k in ("id", "tur", "icerik", "durum", "olusturuldu", "gecerlilik", "gonderildi")}
+
+
+def _gecmis_mi(iso: str) -> bool:
+    return datetime.fromisoformat(iso.replace("Z", "+00:00")) < datetime.now(timezone.utc)
+
+
+def router_olustur(get_db, get_user, get_gonderici) -> APIRouter:
+    """get_db(): Db, get_user: FastAPI bağımlılığı, get_gonderici(): Gonderici | None."""
+    r = APIRouter(prefix="/me/taslaklar", tags=["Taslaklar"])
+
+    async def _kaydet(user, tur: str, icerik: dict):
+        db = get_db()
+        bugun = _simdi().replace(hour=0, minute=0, second=0, microsecond=0)
+        if await db.taslak_sayisi(user["id"], bugun) >= GUNLUK_TASLAK_SINIRI:
+            raise HTTPException(429, "Günlük taslak sınırına ulaşıldı")
+        return _sec(await db.taslak_ekle(user["id"], tur, icerik, (_simdi() + GECERLILIK).isoformat()))
+
+    @r.post("/mail", response_model=TaslakOut, status_code=201, summary="Mail taslağı oluştur")
+    async def mail_taslagi(body: MailIn, user: dict = Depends(get_user)):
+        """Mail taslağı kaydeder. **Hiçbir şey göndermez**; gönderme `/onayla` ile ve kullanıcı onayıyla olur."""
+        return await _kaydet(user, "mail", body.model_dump())
+
+    @r.post("/takvim", response_model=TaslakOut, status_code=201, summary="Takvim etkinliği taslağı oluştur")
+    async def takvim_taslagi(body: TakvimIn, user: dict = Depends(get_user)):
+        """Etkinlik taslağı kaydeder. **Takvime eklemez**; ekleme `/onayla` ile ve kullanıcı onayıyla olur."""
+        icerik = body.model_dump(mode="json")
+        return await _kaydet(user, "takvim", icerik)
+
+    @r.get("", response_model=list[TaslakOut], summary="Taslaklarım")
+    async def taslaklarim(durum: str | None = Query(None, pattern="^(taslak|onaylandi|gonderildi|iptal|hata)$"),
+                          limit: int = Query(20, ge=1, le=50), user: dict = Depends(get_user)):
+        return [_sec(t) for t in await get_db().taslaklar_of(user["id"], durum, limit)]
+
+    @r.delete("/{taslak_id}", status_code=204, summary="Taslağı iptal et")
+    async def iptal(taslak_id: int, user: dict = Depends(get_user)):
+        db = get_db()
+        if not await db.taslak_bul(user["id"], taslak_id):
+            raise HTTPException(404, "Taslak bulunamadı")
+        if not await db.taslak_durum_guncelle(user["id"], taslak_id, "iptal", onceki="taslak"):
+            raise HTTPException(409, "Taslak artık iptal edilemez")
+
+    @r.post("/{taslak_id}/onayla", response_model=TaslakOut, summary="Taslağı onayla ve gönder (kullanıcı eylemi)")
+    async def onayla(taslak_id: int, user: dict = Depends(get_user)):
+        """Uygulamadaki **Gönder** düğmesi buraya gelir. Model bu ucu çağıramaz (MCP'de karşılığı yok)."""
+        gonderici = get_gonderici()
+        if gonderici is None:
+            raise HTTPException(503, "Mail ve takvim sağlayıcısı bağlı değil")
+        db = get_db()
+        uid = user["id"]
+        t = await db.taslak_bul(uid, taslak_id)
+        if not t:
+            raise HTTPException(404, "Taslak bulunamadı")
+        if t["durum"] != "taslak":
+            raise HTTPException(409, "Taslak zaten işlendi")
+        if _gecmis_mi(t["gecerlilik"]):
+            raise HTTPException(410, "Taslağın süresi dolmuş")
+        if not await db.taslak_durum_guncelle(uid, taslak_id, "onaylandi", onceki="taslak"):
+            raise HTTPException(409, "Taslak zaten işlendi")  # yarış: başka istek önce davrandı
+        try:
+            await gonderici.gonder(uid, t["tur"], t["icerik"])
+        except GondermeHatasi:
+            await db.taslak_durum_guncelle(uid, taslak_id, "hata", onceki="onaylandi")
+            raise HTTPException(502, "Gönderilemedi, daha sonra tekrar dene")
+        yeni = await db.taslak_durum_guncelle(uid, taslak_id, "gonderildi", onceki="onaylandi",
+                                              gonderildi=datetime.now(timezone.utc).isoformat())
+        return _sec(yeni or {**t, "durum": "gonderildi"})
+
+    return r

@@ -179,3 +179,41 @@ class Db:
             "document_id": "in.(" + ",".join(str(int(i)) for i in document_ids) + ")",
             "chunk_index": "eq.0", "select": "document_id,icerik"})
         return {r["document_id"]: r["icerik"] for r in rows}
+    
+    
+    # ---- Mail ve takvim taslakları ----
+    async def taslak_ekle(self, user_id, tur, icerik, gecerlilik):
+        r = await self.http.post(f"{self.base}/eylem_taslaklari", headers={**self.headers, "Prefer": "return=representation"},
+                                 json={"user_id": user_id, "tur": tur, "icerik": icerik, "gecerlilik": gecerlilik})
+        r.raise_for_status()
+        return r.json()[0]
+
+    async def taslak_sayisi(self, user_id, since):
+        """since'den bu yana oluşturulan taslak sayısı (en fazla 51'e kadar sayar)."""
+        rows = await self._get("eylem_taslaklari", {"user_id": f"eq.{user_id}", "select": "id",
+                                                    "olusturuldu": f"gte.{since.isoformat()}", "limit": "51"})
+        return len(rows)
+
+    async def taslaklar_of(self, user_id, durum=None, limit=20):
+        params = {"user_id": f"eq.{user_id}", "order": "olusturuldu.desc", "limit": str(limit),
+                  "select": "id,tur,icerik,durum,olusturuldu,gecerlilik,gonderildi"}
+        if durum:
+            params["durum"] = f"eq.{durum}"
+        return await self._get("eylem_taslaklari", params)
+
+    async def taslak_bul(self, user_id, taslak_id):
+        rows = await self._get("eylem_taslaklari", {"id": f"eq.{taslak_id}", "user_id": f"eq.{user_id}",
+                                                    "select": "id,tur,icerik,durum,olusturuldu,gecerlilik,gonderildi"})
+        return rows[0] if rows else None
+
+    async def taslak_durum_guncelle(self, user_id, taslak_id, yeni, onceki, gonderildi=None):
+        """Yalnızca durum `onceki` ise ve taslak bu kullanıcınınsa günceller (atomik). Güncellenen satırı ya da None döner."""
+        govde = {"durum": yeni}
+        if gonderildi:
+            govde["gonderildi"] = gonderildi
+        r = await self.http.patch(f"{self.base}/eylem_taslaklari",
+                                  params={"id": f"eq.{taslak_id}", "user_id": f"eq.{user_id}", "durum": f"eq.{onceki}"},
+                                  json=govde, headers={**self.headers, "Prefer": "return=representation"})
+        r.raise_for_status()
+        rows = r.json()
+        return rows[0] if rows else None
