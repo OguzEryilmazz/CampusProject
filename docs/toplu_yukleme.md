@@ -42,5 +42,5 @@ python -m kaynak_hazirla.liste_yukle data/kaynak_listesi.csv --kuru    # indirir
 python -m kaynak_hazirla.liste_yukle data/kaynak_listesi.csv           # gerçek yükleme
 ```
 Satır başında `#` olan satırlar yok sayılır (B: eski tarihli kararlar ve C: bölüm belgeleri varsayılan olarak kapalı).
-Kurallar: yalnızca https, `robots.txt` izin vermiyorsa o belge atlanır ("indirilemedi" yazar), istekler arası 1 sn bekleme.
+Kurallar: yalnızca https, `robots.txt` izin vermiyorsa o belge atlanır ("indirilemedi" yazar), istekler arası 2 sn bekleme.
 `roller` sütunu boşsa belge herkese açıktır; personel belgeleri için `akademisyen|idari` yaz.

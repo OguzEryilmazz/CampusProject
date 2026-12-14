@@ -21,7 +21,7 @@ log = logging.getLogger("web")
 UA = "AkilliKampusAsistani/1.0 (universite bitirme projesi; duyuru okuma)"
 PDF_MAX_BAYT = 8_000_000
 PDF_MAX_ADET = 3
-BEKLEME_SN = 1.0
+BEKLEME_SN = 2.0
 _PDF = re.compile(r'href=["\']([^"\']+?\.pdf)(?:\?[^"\']*)?["\']', re.I)
 
 

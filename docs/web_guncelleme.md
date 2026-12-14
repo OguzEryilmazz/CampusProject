@@ -11,7 +11,7 @@
 Duyurular herkese açıktır (`roller` boş, `fakulte` boş) ve `tur = duyuru` olarak kaydedilir.
 
 ## Kurallar
-Yalnızca https, `robots.txt`'e uyulur, istekler arası 1 sn bekleme, kimlikli User-Agent, PDF'ler yalnızca aynı siteden ve 8 MB altı.
+Yalnızca https, `robots.txt`'e uyulur, istekler arası 2 sn bekleme, kimlikli User-Agent, PDF'ler yalnızca aynı siteden ve 8 MB altı.
 Çekilen metin güvenilmez veridir; asistanın talimatı belge içindeki komutlara uymamasını zaten söyler.
 
 ## İlk kurulum (senin tarafında)
@@ -31,7 +31,7 @@ python -m kaynak_hazirla.web.kontrol https://oidb.ankara.edu.tr https://tto.anka
 Her site için robots.txt kuralını, WordPress API'sinin ve RSS'in durumunu gösterir. Çekme yalnızca robots.txt izin veren ve otomatik
 istemciyi kabul eden sitelerde yapılır. İzin yoksa (YASAK) ya da site 403 veriyorsa başka yoldan girilmez; site sahibinden izin istenir.
 
-Durum (13 Aralık 2026): izinli site bulunamadığı için `kaynaklar_web.json` boş ve günlük çalışma kapalı. Ayrıntı: `docs/kapsam_disi_kaynaklar.md`.
+Durum (14 Aralık 2026): `kontrol` ile izinli çıkan tek site `kurumsaliletisim.ankara.edu.tr` (robots.txt, wp-json ve RSS izinli); `kaynaklar_web.json` yalnızca onu içerir. `asym.ankara.edu.tr` robots.txt ile kapalı, çekilmez. Günlük zamanlama hâlâ kapalı (workflow `main`'de değil). Ayrıntı: `docs/kapsam_disi_kaynaklar.md`.
 
 ## Bilinen sınırlar
 - GitHub **zamanlanmış** işleri yalnızca varsayılan dalda (`main`) çalıştırır. Workflow dosyası `main`'e birleşmeden günlük çalışma başlamaz; o zamana kadar elle (yukarıdaki komut) çalıştır.

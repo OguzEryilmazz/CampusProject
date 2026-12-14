@@ -10,6 +10,7 @@ Her biri için erişim engelini aşmaya çalışılmadı (tarayıcı otomasyonu,
 | `www.ankara.edu.tr` sayfaları ve duyuruları | Site Angular kabuğu; içerik `ubys.ankara.edu.tr/api/CMS/...` adresinden geliyor. Bu adres betik isteklerine 403 veriyor ve sayfada bot koruma işaretleri var (`/TSbd/...`, `X-TS-BP-Action`) | Çekilmez. Bilgi İşlem'den resmî akış ya da izin istenebilir |
 | `ubys.ankara.edu.tr` | `robots.txt` dahil 403 | Çekilmez |
 | Yönetici sayfaları (rektör, kurul, genel sekreter) | Kişisel veri | Çekilmez |
+| `asym.ankara.edu.tr` | `kontrol` (14 Aralık 2026): robots.txt ana sayfa, wp-json ve rss için YASAK | Çekilmez |
 
 ## Yine de kullanılan kaynaklar
 - Üniversitenin herkese açık statik PDF'leri (`wp-content/uploads/...`): `backend/data/kaynak_listesi.csv` ile, `robots.txt` kontrolüyle.
