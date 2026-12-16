@@ -12,30 +12,30 @@ https://kurumsaliletisim.ankara.edu.tr
 https://ogrencidekanligi.ankara.edu.tr
 https://ardek.ankara.edu.tr
 # --- Mühendislik Fakültesi bölümleri (belgeler Mühendislik etiketiyle yazılır) ---
-https://comp.eng.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://comp.eng.ankara.edu.tr
 https://ai.eng.ankara.edu.tr
-https://eee.ankara.edu.tr
-https://food.eng.ankara.edu.tr
-https://chem.eng.ankara.edu.tr
-https://geop.eng.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://eee.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://food.eng.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://chem.eng.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://geop.eng.ankara.edu.tr
 # --- diğer fakülte / enstitü / birim siteleri ---
 https://csci.science.ankara.edu.tr
 https://enformatik.ankara.edu.tr
-https://www.ilef.ankara.edu.tr
-https://dentistry.ankara.edu.tr
-https://fenbilimleri.ankara.edu.tr
-https://egitim.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://www.ilef.ankara.edu.tr
+# yanıt vermedi (ConnectError, 15.12.2026): https://dentistry.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://fenbilimleri.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://egitim.ankara.edu.tr
 https://iso.ankara.edu.tr
 https://isoidb.ankara.edu.tr
-https://kutuphane.ankara.edu.tr
-https://karmer.ankara.edu.tr
-https://bid.ankara.edu.tr
-https://engelsiz.ankara.edu.tr
-https://hastane.ankara.edu.tr
-https://ataum.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://kutuphane.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://karmer.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://bid.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://engelsiz.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://hastane.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://ataum.ankara.edu.tr
 https://hte.ankara.edu.tr
-https://butam.ankara.edu.tr
-https://beyin.ankara.edu.tr
-https://ankaraim.ankara.edu.tr
-https://guvenlik.ankara.edu.tr
-https://bap.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://butam.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://beyin.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://ankaraim.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://guvenlik.ankara.edu.tr
+# robots.txt kapalı (16.12.2026): https://bap.ankara.edu.tr
