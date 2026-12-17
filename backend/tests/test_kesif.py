@@ -76,3 +76,19 @@ def test_muhendislik_bolum_sitesi_fakulte_etiketi_alir():
     assert kesif.fakulte_of("https://eee.ankara.edu.tr/x.pdf") == "Mühendislik"
     assert kesif.fakulte_of("https://tto.ankara.edu.tr/x.pdf") == ""
     assert kesif.satir({"baslik": "Staj Yönergesi", "url": "https://comp.eng.ankara.edu.tr/a.pdf", "tarih": "2026-02-01"}).endswith(";Mühendislik")
+
+
+def test_genis_mod_gurultu_disindakini_acar_ve_roller_verir():
+    ad = {"baslik": "Kampüs Yaşam Broşürü 2026", "url": "https://tto.example.edu.tr/a.pdf", "tarih": "2026-02-01"}
+    assert kesif.satir(ad).startswith("#")                      # normal mod: tür belirsiz, kapalı
+    assert not kesif.satir(ad, genis=True).startswith("#")      # geniş mod: açık
+    ihale = {"baslik": "2026 Yılı İhale Şartnamesi", "url": ad["url"], "tarih": "2026-02-01"}
+    assert kesif.satir(ihale, genis=True).startswith("#")       # gürültü: geniş modda da kapalı
+    eski = {"baslik": "Rehber", "url": ad["url"], "tarih": "2018-01-01"}
+    assert kesif.satir(eski, genis=True).startswith("#")        # 2020'den eski
+
+
+def test_roller_personel_sitesi_ve_konusuna_gore():
+    assert kesif.roller_of("https://ardek.ankara.edu.tr/x.pdf", "Ödül Yönergesi") == "akademisyen|idari"
+    assert kesif.roller_of("https://tto.ankara.edu.tr/x.pdf", "Personel Görevlendirme Yönergesi") == "akademisyen|idari"
+    assert kesif.roller_of("https://tto.ankara.edu.tr/x.pdf", "Staj Kılavuzu") == ""

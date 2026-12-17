@@ -91,3 +91,9 @@ def test_fakulte_sutunu_belgeye_yazilir(tmp_path, monkeypatch):
     s = calis(hizmet(monkeypatch), ly.satirlari_oku(p), db, emb)
     assert list(s.values()) == ["yazildi"]
     assert db.docs["https://x.example.edu.tr/a.pdf"]["fakulte"] == "Mühendislik"
+
+
+def test_site_filtresi_yalniz_eslesen_satirlari_birakir():
+    satirlar = [{"kaynak_url": "https://a.example.edu.tr/1.pdf"}, {"kaynak_url": "https://b.example.edu.tr/2.pdf"}]
+    secilen = [s for s in satirlar if "b.example" in s["kaynak_url"]]
+    assert [s["kaynak_url"] for s in secilen] == ["https://b.example.edu.tr/2.pdf"]

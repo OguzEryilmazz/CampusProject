@@ -86,8 +86,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("liste")
     ap.add_argument("--kuru", action="store_true", help="veritabanına yazma, yalnızca indir ve göster")
+    ap.add_argument("--site", help="yalnızca adresinde bu metin geçen satırlar (örn. ai.eng.ankara.edu.tr); büyük listeyi parça parça yüklemek için")
     a = ap.parse_args()
     satirlar = satirlari_oku(a.liste)
+    if a.site:
+        satirlar = [s for s in satirlar if a.site in s["kaynak_url"]]
     if not satirlar:
         raise SystemExit("Listede etkin (# ile başlamayan) satır yok")
 
