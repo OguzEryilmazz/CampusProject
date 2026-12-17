@@ -16,14 +16,14 @@ Model yalnızca **taslak** hazırlar; kullanıcı uygulamadaki karttan onaylayı
 
 ## Güvenlik
 - İstenen izinler: `gmail.send` (mail okuyamaz) ve `calendar.events`.
-- Refresh token veritabanında **Fernet ile şifreli** (`GOOGLE_TOKEN_KEY`); `google_baglantilari` tablosu RLS'li ve politikasızdır (yalnızca backend).
+- Refresh token veritabanında **Fernet ile şifreli** (`GOOGLE_TOKEN_KEY`); `google_hesap_baglantilari` tablosu RLS'li ve politikasızdır (yalnızca backend).
 - OAuth `state` imzalı ve 10 dakikalık; callback kullanıcıyı state'ten alır.
 - Mail her adrese hazırlanabilir; gönderme yalnızca kullanıcı onay kartında gerçek alıcıyı görüp bastığında olur. Sunucuyu yalnızca kuruma kısıtlamak için `TASLAK_SADECE_KURUM=1`.
 - Mail içeriği ve token loglanmaz.
 
 ## Kurulum
 1. Google Cloud: Gmail API + Calendar API etkin, OAuth istemcisi (Web), yönlendirme adresi `https://<servis>.onrender.com/google/callback`.
-2. Supabase: `supabase/migrations/009_google_baglantilari.sql` (ve 008) çalıştırılır.
+2. Supabase: `supabase/migrations/009_google_hesap_baglantilari.sql` (ve 008) çalıştırılır.
 3. Ortam değişkenleri (yalnızca Render panelinde/`.env`'de): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `GOOGLE_TOKEN_KEY`
    (anahtar üretmek: `python -c "from cryptography.fernet import Fernet;print(Fernet.generate_key().decode())"`).
    Anahtarı değiştirirsen mevcut bağlantılar çözülemez, kullanıcılar yeniden bağlanır.

@@ -221,16 +221,16 @@ class Db:
 
     # ---- Google bağlantıları (token şifreli; yalnızca service_role erişir) ----
     async def google_baglanti_kaydet(self, user_id, sifreli_token, kapsamlar):
-        r = await self.http.post(f"{self.base}/google_baglantilari", params={"on_conflict": "user_id"},
+        r = await self.http.post(f"{self.base}/google_hesap_baglantilari", params={"on_conflict": "user_id"},
                                  json={"user_id": user_id, "refresh_token_sifreli": sifreli_token, "kapsamlar": kapsamlar,
                                        "baglandi": datetime.now(timezone.utc).isoformat()},
                                  headers={**self.headers, "Prefer": "resolution=merge-duplicates"})
         r.raise_for_status()
 
     async def google_baglanti_getir(self, user_id):
-        rows = await self._get("google_baglantilari", {"user_id": f"eq.{user_id}", "select": "refresh_token_sifreli,kapsamlar"})
+        rows = await self._get("google_hesap_baglantilari", {"user_id": f"eq.{user_id}", "select": "refresh_token_sifreli,kapsamlar"})
         return rows[0] if rows else None
 
     async def google_baglanti_sil(self, user_id):
-        r = await self.http.delete(f"{self.base}/google_baglantilari", params={"user_id": f"eq.{user_id}"}, headers=self.headers)
+        r = await self.http.delete(f"{self.base}/google_hesap_baglantilari", params={"user_id": f"eq.{user_id}"}, headers=self.headers)
         r.raise_for_status()
