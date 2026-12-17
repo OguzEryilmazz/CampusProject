@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from app import taslaklar
 from app.auth import get_current_user
 from app.db import Db
-from app.taslaklar import TZ, GondermeHatasi, router_olustur
+from app.taslaklar import TZ, BaglantiYok, GondermeHatasi, router_olustur
 
 UID, BASKA = "11111111-1111-1111-1111-111111111111", "22222222-2222-2222-2222-222222222222"
 MAIL = {"alici": ["Hoca@Ankara.edu.tr"], "konu": "Randevu talebi", "govde": "Merhaba hocam, yarın görüşebilir miyiz?"}
@@ -54,7 +54,7 @@ class SahteGonderici:
     async def gonder(self, user_id, tur, icerik):
         self.cagrilar.append((user_id, tur, icerik))
         if self.hata:
-            raise GondermeHatasi()
+            raise (self.hata if isinstance(self.hata, Exception) else GondermeHatasi())
 
 
 @pytest.fixture
@@ -75,16 +75,17 @@ def yarin(saat=14, sure=1):
 
 def test_mail_taslagi_kaydedilir_adres_temizlenir_ve_gonderilmez(kur):
     c, db, _ = kur(SahteGonderici())
-    r = c.post("/me/taslaklar/mail", json={**MAIL, "alici": [" Hoca@Ankara.edu.tr ", "hoca@ankara.edu.tr", "b@x.com"]})
+    r = c.post("/me/taslaklar/mail", json={**MAIL, "alici": [" Hoca@Ankara.edu.tr ", "hoca@ankara.edu.tr", "b@eng.ankara.edu.tr"]})
     assert r.status_code == 201
     j = r.json()
-    assert j["durum"] == "taslak" and j["tur"] == "mail" and j["icerik"]["alici"] == ["hoca@ankara.edu.tr", "b@x.com"]
+    assert j["durum"] == "taslak" and j["tur"] == "mail" and j["icerik"]["alici"] == ["hoca@ankara.edu.tr", "b@eng.ankara.edu.tr"]
     assert db.satirlar[j["id"]]["user_id"] == UID
 
 
 @pytest.mark.parametrize("deger", [
     {"alici": []}, {"alici": ["bozuk"]}, {"alici": ["a@b"]}, {"alici": ["a@b.com, c@d.com"]},
-    {"alici": [f"u{i}@x.com" for i in range(6)]}, {"konu": ""}, {"konu": "Selam\nBcc: kotu@x.com"},
+    {"alici": ["a@gmail.com"]}, {"alici": ["a@ankara.edu.tr.evil.com"]}, {"alici": ["a@evilankara.edu.tr"]},
+    {"alici": [f"u{i}@ankara.edu.tr" for i in range(6)]}, {"konu": ""}, {"konu": "Selam\nBcc: kotu@x.com"},
     {"govde": "   "}, {"govde": "x" * 5001}])
 def test_gecersiz_mail_reddedilir(kur, deger):
     c, db, _ = kur()
@@ -201,3 +202,27 @@ def test_db_sorgulari_kullaniciya_ve_duruma_baglanir():
 def test_db_bos_guncelleme_none_doner():
     db = Db("http://sb.test", "k", http=httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, json=[]))))
     assert asyncio.run(db.taslak_durum_guncelle(UID, 1, "iptal", onceki="taslak")) is None
+
+
+def test_dis_alici_yalniz_acikca_acilinca(kur, monkeypatch):
+    c, _, _ = kur()
+    assert c.post("/me/taslaklar/mail", json={**MAIL, "alici": ["a@gmail.com"]}).status_code == 422
+    monkeypatch.setenv("TASLAK_DIS_ALICI", "1")
+    assert c.post("/me/taslaklar/mail", json={**MAIL, "alici": ["a@gmail.com"]}).status_code == 201
+
+
+def test_beklenmeyen_gonderici_hatasi_502_ve_durum_hata(kur):
+    c, db, _ = kur(SahteGonderici(hata=RuntimeError("beklenmedik")))
+    tid = c.post("/me/taslaklar/mail", json=MAIL).json()["id"]
+    r = c.post(f"/me/taslaklar/{tid}/onayla")
+    assert r.status_code == 502 and db.satirlar[tid]["durum"] == "hata" and "beklenmedik" not in r.text
+
+
+def test_google_bagli_degilse_412_ve_taslak_korunur(kur):
+    g = SahteGonderici(hata=BaglantiYok())
+    c, db, _ = kur(g)
+    tid = c.post("/me/taslaklar/mail", json=MAIL).json()["id"]
+    assert c.post(f"/me/taslaklar/{tid}/onayla").status_code == 412
+    assert db.satirlar[tid]["durum"] == "taslak"          # bağlayınca yeniden onaylanabilir
+    g.hata = False
+    assert c.post(f"/me/taslaklar/{tid}/onayla").status_code == 200

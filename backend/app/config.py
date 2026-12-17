@@ -23,3 +23,12 @@ def service_role_key():
 def firebase_service_account_file():
     """Firebase hizmet hesabı JSON dosyasının yolu (GİZLİ, repoya girmez). Yoksa push kapalı."""
     return os.environ.get("FIREBASE_SERVICE_ACCOUNT_FILE") or None
+
+GOOGLE_KAPSAMLAR = ("https://www.googleapis.com/auth/gmail.send", "https://www.googleapis.com/auth/calendar.events")
+
+
+def google_ayari():
+    """Google OAuth ayarı (GİZLİ, repoya girmez). Dördünden biri eksikse None: Google özellikleri kapalı."""
+    k = {a: (os.environ.get(a) or "").strip() for a in
+         ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REDIRECT_URI", "GOOGLE_TOKEN_KEY")}
+    return k if all(k.values()) else None

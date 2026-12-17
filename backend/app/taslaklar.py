@@ -6,6 +6,8 @@ Güvenlik tasarımı:
 - Taslak yalnızca sahibine görünür, 24 saat geçerlidir, günlük sayısı sınırlıdır.
 - Onay atomiktir: aynı taslak iki kez gönderilemez.
 """
+import logging
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Literal, Protocol
@@ -14,6 +16,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+log = logging.getLogger("taslaklar")
 TZ = ZoneInfo("Europe/Istanbul")
 GUNLUK_TASLAK_SINIRI = 20
 GECERLILIK = timedelta(hours=24)
@@ -27,6 +30,22 @@ def _simdi() -> datetime:
 
 class GondermeHatasi(Exception):
     """Sağlayıcı gönderemedi (kullanıcıya ayrıntı verilmez)."""
+
+
+class BaglantiYok(GondermeHatasi):
+    """Kullanıcının Google hesabı bağlı değil ya da bağlantı iptal edilmiş: taslak korunur, 412 döner."""
+
+
+IZINLI_ALAN = "ankara.edu.tr"
+
+
+def dis_alici_acik() -> bool:
+    return os.environ.get("TASLAK_DIS_ALICI", "").strip() == "1"
+
+
+def alan_izinli(adres: str) -> bool:
+    alan = adres.rsplit("@", 1)[-1]
+    return alan == IZINLI_ALAN or alan.endswith("." + IZINLI_ALAN)
 
 
 class Gonderici(Protocol):
@@ -53,6 +72,8 @@ class MailIn(BaseModel):
             a = a.strip().lower()
             if len(a) > 254 or not EPOSTA.match(a):
                 raise ValueError(f"Geçersiz e-posta adresi: {a[:60]}")
+            if not dis_alici_acik() and not alan_izinli(a):
+                raise ValueError(f"Yalnızca @{IZINLI_ALAN} adreslerine mail taslağı hazırlanabilir: {a[:60]}")
             if a not in temiz:
                 temiz.append(a)
         return temiz
@@ -174,7 +195,12 @@ def router_olustur(get_db, get_user, get_gonderici) -> APIRouter:
             raise HTTPException(409, "Taslak zaten işlendi")  # yarış: başka istek önce davrandı
         try:
             await gonderici.gonder(uid, t["tur"], t["icerik"])
-        except GondermeHatasi:
+        except BaglantiYok:
+            # Hiçbir şey gönderilmedi: taslak yeniden onaylanabilsin (kullanıcı Google'ı bağlayıp tekrar dener)
+            await db.taslak_durum_guncelle(uid, taslak_id, "taslak", onceki="onaylandi")
+            raise HTTPException(412, "Google hesabı bağlı değil ya da bağlantının süresi dolmuş")
+        except Exception as e:   # beklenmeyen hata da taslağı 'onaylandi'da bırakmamalı
+            log.error("Taslak gönderilemedi (id=%s, tür=%s, hata=%s)", taslak_id, t["tur"], type(e).__name__)
             await db.taslak_durum_guncelle(uid, taslak_id, "hata", onceki="onaylandi")
             raise HTTPException(502, "Gönderilemedi, daha sonra tekrar dene")
         yeni = await db.taslak_durum_guncelle(uid, taslak_id, "gonderildi", onceki="onaylandi",

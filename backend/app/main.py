@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 from . import chat as chat_mod
 from . import mcp_gomulu
 from .auth import get_current_user, oauth2, password_login
-from .config import (firebase_service_account_file, service_role_key, supabase_anon_key,
+from .config import (firebase_service_account_file, google_ayari, service_role_key, supabase_anon_key,
                      supabase_url)
 from .db import Db
 from .ego import EgoClient, EgoError
@@ -28,6 +28,7 @@ from .rag.search import search as rag_search
 from .schemas import (DuyuruOut, ArrivalsOut, ChatIn, ChatOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
                       SearchOut, StopOut, TokenOut)
 from .scheduler import TZ, safe_run
+from .google import GoogleServisi, router_olustur as google_router
 from .taslaklar import router_olustur as taslak_router
 
 VERSION = "0.4.0"
@@ -37,7 +38,7 @@ log = logging.getLogger("app")
 
 STATIC = Path(__file__).parent / "static"
 ego = EgoClient()
-state = {"db": None, "rag": None, "push": None, "embedder": None, "scheduler": False, "gonderici": None,
+state = {"db": None, "rag": None, "push": None, "embedder": None, "scheduler": False, "gonderici": None, "google": None,
          "chat_model": None, "chat_mcp": None}   # chat_mcp: token -> MCP istemcisi (async bağlam yöneticisi)
 
 
@@ -70,6 +71,15 @@ async def _asil_lifespan(app):
                 log.exception("Firebase hizmet hesabı okunamadı, push kapalı")
         else:
             log.warning("FIREBASE_SERVICE_ACCOUNT_FILE yok: push kapalı, bildirimler yalnızca kaydedilir")
+        gayar = google_ayari()
+        if gayar:
+            try:
+                state["google"] = state["gonderici"] = GoogleServisi(db, gayar)
+                log.info("Google bağlantısı açık (Gmail gönderme + Takvim etkinliği)")
+            except Exception:
+                log.exception("Google ayarı geçersiz (GOOGLE_TOKEN_KEY?), mail/takvim kapalı")
+        else:
+            log.warning("GOOGLE_* ayarları eksik: mail gönderme ve takvim ekleme kapalı")
         # RAG deposu: varsayılan olarak backend'in içindeki dosya (RAG_DEPO=supabase ile eski Supabase yolu)
         state["rag"] = db if os.environ.get("RAG_DEPO", "dosya") == "supabase" else DosyaDepo.yukle()
         state["embedder"] = make_embedder()
@@ -134,6 +144,7 @@ def _db():
         raise HTTPException(503, "Sunucu ayarı eksik (service_role anahtarı)")
     return state["db"]
 app.include_router(taslak_router(_db, get_current_user, lambda: state["gonderici"]))
+app.include_router(google_router(_db, get_current_user, lambda: state["google"]))
 
 
 def _rag():

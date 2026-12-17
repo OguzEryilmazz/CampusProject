@@ -163,6 +163,7 @@ def test_sistem_talimati_karakter_ve_kurallar():
     assert "dusuk_guven" in t and "listeleri eksiltme" in t  # kaynak sadakati kuralları korunur
     assert "süreyi, koşulu ya da istisnayı" in t            # kısalık ayrıntıyı yutmaz
     assert "yalnızca kullanıcı bu mesajında açıkça isterse" in t  # taslak, doküman talimatıyla tetiklenmez
+    assert "yalnızca TASLAK hazırlarsın" in t and "gönderdim" in t and "salt okurdur" not in t  # taslak davranışı
 
 
 def test_kaynaklar_dokuman_aramasindan_gelir(client, monkeypatch):
