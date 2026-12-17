@@ -235,7 +235,15 @@ def router_olustur(get_db, get_user, get_servis) -> APIRouter:
         uid = s.sifre.state_coz(state)
         if not uid:
             return _sayfa("Bağlantı süresi doldu", "Uygulamaya dönüp Google hesabını yeniden bağla.", 400)
-        if not await s.kodu_bagla(uid, code):
+        try:
+            bagli = await s.kodu_bagla(uid, code)
+        except Exception as e:   # çoğunlukla veritabanı: tablo yok / şema önbelleği eski / anahtar yetkisi
+            ek = ""
+            if isinstance(e, httpx.HTTPStatusError):
+                ek = f" HTTP {e.response.status_code}: {e.response.text[:300]}"
+            log.error("Google bağlantısı kaydedilemedi (%s).%s", type(e).__name__, ek)   # token/kod loglanmaz
+            return _sayfa("Bağlantı kaydedilemedi", "Sunucu bağlantını kaydedemedi. Biraz sonra tekrar dene.", 500)
+        if not bagli:
             return _sayfa("Bağlantı kurulamadı", "İstenen izinlerin ikisini de vermen gerekiyor. Uygulamadan tekrar dene.", 400)
         return _sayfa("Google hesabın bağlandı", "Uygulamaya dönebilirsin.")
 

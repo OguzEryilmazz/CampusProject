@@ -255,3 +255,16 @@ def test_db_baglanti_sorgulari_kullaniciya_baglanir():
     assert istekler[-1].method == "DELETE" and dict(istekler[-1].url.params) == {"user_id": f"eq.{UID}"}
     asyncio.run(db.google_baglanti_kaydet(UID, "sifreli", "k"))
     assert istekler[-1].method == "POST" and json.loads(istekler[-1].content)["user_id"] == UID
+
+
+def test_callback_veritabani_hatasinda_sayfa_doner_ve_sir_loglanmaz(caplog):
+    s, db, _ = servis()
+
+    async def patla(*a, **k):
+        raise httpx.HTTPStatusError("x", request=httpx.Request("POST", "http://sb"),
+                                    response=httpx.Response(404, text='{"code":"PGRST205","message":"tablo yok"}'))
+    db.google_baglanti_kaydet = patla
+    c = kur_google(s, db)
+    r = c.get("/google/callback", params={"code": "gizli-kod", "state": s.sifre.state_uret(UID)})
+    assert r.status_code == 500 and "Internal Server Error" not in r.text
+    assert "PGRST205" in caplog.text and "gizli-kod" not in caplog.text and "yenile-1" not in caplog.text
