@@ -11,6 +11,7 @@ Her biri için erişim engelini aşmaya çalışılmadı (tarayıcı otomasyonu,
 | `ubys.ankara.edu.tr` | `robots.txt` dahil 403 | Çekilmez |
 | Yönetici sayfaları (rektör, kurul, genel sekreter) | Kişisel veri | Çekilmez |
 | `asym.ankara.edu.tr` | `kontrol` (14 Aralık 2026): robots.txt ana sayfa, wp-json ve rss için YASAK | Çekilmez |
+| Birim siteleri: `comp.eng`, `eee`, `food.eng`, `chem.eng`, `geop.eng`, `www.ilef`, `egitim`, `kutuphane`, `bid` (`kontrol`, 16 Aralık 2026) | robots.txt ana sayfa, wp-json ve RSS için YASAK. Ayrıca `fenbilimleri`, `karmer`, `engelsiz`, `hastane`, `ataum`, `butam`, `beyin`, `ankaraim`, `guvenlik`, `bap` için `kesif` aracı wp-json'a robots.txt izin vermediği için istek göndermedi | Çekilmez. Birim ya da Bilgi İşlem'den resmî izin istenebilir |
 
 ## Yine de kullanılan kaynaklar
 - Üniversitenin herkese açık statik PDF'leri (`wp-content/uploads/...`): `backend/data/kaynak_listesi.csv` ile, `robots.txt` kontrolüyle.

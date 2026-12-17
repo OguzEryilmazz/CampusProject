@@ -3,6 +3,7 @@
 Kullanım (backend klasöründen):
   python -m kaynak_hazirla.web.kesif                       # data/izinli_siteler.txt içindeki siteler
   python -m kaynak_hazirla.web.kesif https://tto.ankara.edu.tr https://veri.ankara.edu.tr
+  python -m kaynak_hazirla.web.kesif --genis               # gürültü olmayan (ihale, sonuç, ilan, bütçe vb. dışı) her PDF etkin gelir
 
 Çıktı data/kesif_adaylari.csv, liste_yukle ile aynı biçimdedir. Yönetmelik/yönerge/rehber görünenler etkin,
 diğerleri ve eski tarihli olanlar `#` ile kapalı yazılır; dosyayı gözden geçirip istediğin satırları aç/kapat,
@@ -20,7 +21,15 @@ from pathlib import Path
 from .wp import Cekici
 
 SAYFA_MAX = 3          # site başına en çok 3 sayfa x 100 dosya
-ESKI_YIL = 2022        # bundan eski tarihli adaylar kapalı gelir
+ESKI_YIL = 2022        # bundan eski tarihli adaylar kapalı gelir (--genis modunda GENIS_ESKI_YIL)
+GENIS_ESKI_YIL = 2020
+# Başlığında bunlar geçen belgeler (ihale, sonuç listesi, ilan, bütçe...) soru-cevap için gürültüdür; --genis modunda bile kapalı gelir
+GURULTU = ("ihale", "sartname", "tutanak", "sonuc", "ilan", "davetiye", "afis", "mulakat", "yedek", "yerlestirme",
+           "faaliyet", "performans programi", "butce", "stratejik plan", "katilim belgesi", "sertifika", "program akisi")
+# Bu sitelerin belgeleri öğrenciye değil akademisyen/idari personele yöneliktir
+PERSONEL_SITELERI = ("ardek.ankara.edu.tr", "veri.ankara.edu.tr", "sgdb.ankara.edu.tr", "hte.ankara.edu.tr")
+PERSONEL_ANAHTAR = ("personel", "memur", "maas", "gorevlendirme", "atama", "yukseltilme", "terfi", "kadro", "disiplin",
+                    "sozlesmeli", "akademik tesvik", "performans")
 _TR = str.maketrans("İIıÖöÜüŞşÇçĞğ", "iiioouussccgg")
 
 
@@ -76,12 +85,27 @@ def fakulte_of(url: str) -> str:
     return "Mühendislik" if host.endswith(".eng.ankara.edu.tr") or host == "eee.ankara.edu.tr" else ""
 
 
-def satir(a: dict) -> str:
+def gurultu_mu(baslik: str) -> bool:
+    b = sade(baslik)
+    return any(k in b for k in GURULTU)
+
+
+def roller_of(url: str, baslik: str) -> str:
+    """Boş = herkes (öğrenci dahil). Personel sitesi ya da personel konulu başlık: yalnız akademisyen ve idari."""
+    host = url.split("/")[2] if url.count("/") >= 2 else ""
+    b = sade(baslik)
+    return "akademisyen|idari" if host in PERSONEL_SITELERI or any(k in b for k in PERSONEL_ANAHTAR) else ""
+
+
+def satir(a: dict, genis: bool = False) -> str:
     tur = tur_tahmin(a["baslik"])
     yil = int(a["tarih"][:4]) if a["tarih"][:4].isdigit() else 0
-    acik = tur != "diger" and yil >= ESKI_YIL
+    if genis:   # gürültü olmayan her aday açık (tür belirsiz olsa da); çok eskiler kapalı
+        acik = not gurultu_mu(a["baslik"]) and yil >= GENIS_ESKI_YIL
+    else:
+        acik = tur != "diger" and yil >= ESKI_YIL
     baslik = a["baslik"].replace(";", ",")
-    return f"{'' if acik else '#'}{baslik};{a['url']};{tur};;{a['tarih']};{fakulte_of(a['url'])}"
+    return f"{'' if acik else '#'}{baslik};{a['url']};{tur};{roller_of(a['url'], a['baslik'])};{a['tarih']};{fakulte_of(a['url'])}"
 
 
 def bilinen_adresler(yol: Path) -> set[str]:
@@ -90,7 +114,7 @@ def bilinen_adresler(yol: Path) -> set[str]:
     return set(re.findall(r"https://[^;\s]+", yol.read_text(encoding="utf-8")))
 
 
-async def kesfet(cekici: Cekici, siteler: list[str], bilinen: set[str]) -> tuple[list[str], dict]:
+async def kesfet(cekici: Cekici, siteler: list[str], bilinen: set[str], genis: bool = False) -> tuple[list[str], dict]:
     cikti = ["baslik;kaynak_url;tur;roller;yayin_tarihi;fakulte"]
     durum: dict[str, str] = {}
     for s in siteler:
@@ -101,7 +125,7 @@ async def kesfet(cekici: Cekici, siteler: list[str], bilinen: set[str]) -> tuple
             continue
         durum[s] = f"{len(adaylar)} aday"
         cikti.append(f"\n# ============ {s} ============")
-        cikti += [satir(a) for a in adaylar]
+        cikti += [satir(a, genis) for a in adaylar]
     return cikti, durum
 
 
@@ -110,7 +134,8 @@ def siteleri_oku(yol: Path) -> list[str]:
 
 
 def main():
-    args = sys.argv[1:]
+    genis = "--genis" in sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--genis"]
     siteler = args if args else siteleri_oku(Path("data/izinli_siteler.txt"))
     bilinen = set()
     for dosya in ("data/kaynak_listesi.csv", "data/kaynak_listesi_ek.csv"):   # zaten listede olanlar tekrar aday olmasın
@@ -118,7 +143,7 @@ def main():
 
     async def calis():
         async with Cekici() as c:
-            return await kesfet(c, siteler, bilinen)
+            return await kesfet(c, siteler, bilinen, genis)
     cikti, durum = asyncio.run(calis())
     Path("data/kesif_adaylari.csv").write_text("\n".join(cikti) + "\n", encoding="utf-8")
     for s, d in durum.items():
