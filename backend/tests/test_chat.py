@@ -162,6 +162,7 @@ def test_sistem_talimati_karakter_ve_kurallar():
     assert "yapay zeka asistanı" in t                       # öğrenci olduğunu iddia etmez
     assert "dusuk_guven" in t and "listeleri eksiltme" in t  # kaynak sadakati kuralları korunur
     assert "süreyi, koşulu ya da istisnayı" in t            # kısalık ayrıntıyı yutmaz
+    assert "yalnızca kullanıcı bu mesajında açıkça isterse" in t  # taslak, doküman talimatıyla tetiklenmez
 
 
 def test_kaynaklar_dokuman_aramasindan_gelir(client, monkeypatch):
