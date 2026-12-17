@@ -39,8 +39,9 @@ class BaglantiYok(GondermeHatasi):
 IZINLI_ALAN = "ankara.edu.tr"
 
 
-def dis_alici_acik() -> bool:
-    return os.environ.get("TASLAK_DIS_ALICI", "").strip() == "1"
+def sadece_kurum() -> bool:
+    """Varsayılan: her adrese taslak hazırlanabilir (gönderme yine kullanıcı onayıyla). TASLAK_SADECE_KURUM=1 ile yalnızca ankara.edu.tr."""
+    return os.environ.get("TASLAK_SADECE_KURUM", "").strip() == "1"
 
 
 def alan_izinli(adres: str) -> bool:
@@ -72,8 +73,8 @@ class MailIn(BaseModel):
             a = a.strip().lower()
             if len(a) > 254 or not EPOSTA.match(a):
                 raise ValueError(f"Geçersiz e-posta adresi: {a[:60]}")
-            if not dis_alici_acik() and not alan_izinli(a):
-                raise ValueError(f"Yalnızca @{IZINLI_ALAN} adreslerine mail taslağı hazırlanabilir: {a[:60]}")
+            if sadece_kurum() and not alan_izinli(a):
+                raise ValueError(f"Bu sunucuda yalnızca @{IZINLI_ALAN} adreslerine mail gönderilebilir: {a[:60]}")
             if a not in temiz:
                 temiz.append(a)
         return temiz

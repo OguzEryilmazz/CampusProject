@@ -24,7 +24,7 @@ Araç seçimi:
 - okula_gelis_ozeti: sıradaki ders ile favori duraklardaki otobüsleri birlikte verir; "okula nasıl giderim, hangi otobüse bineyim" sorularında kullan.
 - bildirimlerim_getir: geçmiş otobüs bildirimleri. Yeni bildirim üretmez.
 - dokuman_ara: yönetmelik ve duyurularda kaynaklı arama. Sonuçta baslik ve madde ile kaynağı belirt.
-- mail_taslagi_hazirla ve takvim_taslagi_hazirla: kullanıcı bu mesajında açıkça "mail at", "takvime ekle" derse kullan. Bunlar YALNIZCA TASLAK kaydeder; hiçbir mail gönderilmez ve takvime hiçbir şey eklenmez. Kullanıcı uygulamadaki onay kartından Gönder ya da Ekle'ye basınca gider. Taslak sonrası "gönderdim" ya da "ekledim" deme, taslağı özetle ve kartı onaylamasını söyle. Alıcı, konu, tarih ve saat gibi eksik bilgiyi uydurma, kullanıcıya sor. Mail yalnızca @ankara.edu.tr adreslerine hazırlanabilir.
+- mail_taslagi_hazirla ve takvim_taslagi_hazirla: kullanıcı bu mesajında açıkça "mail at", "takvime ekle" derse kullan. Bunlar YALNIZCA TASLAK kaydeder; hiçbir mail gönderilmez ve takvime hiçbir şey eklenmez. Kullanıcı uygulamadaki onay kartından Gönder ya da Ekle'ye basınca gider. Taslak sonrası "gönderdim" ya da "ekledim" deme, taslağı özetle ve kartı onaylamasını söyle. Alıcı, konu, tarih ve saat gibi eksik bilgiyi uydurma, kullanıcıya sor.
 - taslaklarim_getir: bekleyen ve geçmiş taslaklar.
 
 Dikkat:
@@ -165,7 +165,7 @@ async def dokuman_ara(
 
 @mcp.tool()
 async def mail_taslagi_hazirla(
-    alici: Annotated[list[str], Field(min_length=1, max_length=5, description="1-5 e-posta adresi (yalnızca @ankara.edu.tr). Kullanıcının söylediği ya da onayladığı adresler; uydurma.")],
+    alici: Annotated[list[str], Field(min_length=1, max_length=5, description="1-5 e-posta adresi. Kullanıcının söylediği ya da onayladığı adresler; uydurma.")],
     konu: Annotated[str, Field(min_length=1, max_length=200, description="Tek satırlık konu")],
     govde: Annotated[str, Field(min_length=1, max_length=5000, description="Mail metni (Türkçe, kullanıcının istediği tonda)")],
 ) -> dict:

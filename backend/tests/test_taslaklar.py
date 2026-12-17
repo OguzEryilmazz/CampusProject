@@ -84,7 +84,6 @@ def test_mail_taslagi_kaydedilir_adres_temizlenir_ve_gonderilmez(kur):
 
 @pytest.mark.parametrize("deger", [
     {"alici": []}, {"alici": ["bozuk"]}, {"alici": ["a@b"]}, {"alici": ["a@b.com, c@d.com"]},
-    {"alici": ["a@gmail.com"]}, {"alici": ["a@ankara.edu.tr.evil.com"]}, {"alici": ["a@evilankara.edu.tr"]},
     {"alici": [f"u{i}@ankara.edu.tr" for i in range(6)]}, {"konu": ""}, {"konu": "Selam\nBcc: kotu@x.com"},
     {"govde": "   "}, {"govde": "x" * 5001}])
 def test_gecersiz_mail_reddedilir(kur, deger):
@@ -204,11 +203,17 @@ def test_db_bos_guncelleme_none_doner():
     assert asyncio.run(db.taslak_durum_guncelle(UID, 1, "iptal", onceki="taslak")) is None
 
 
-def test_dis_alici_yalniz_acikca_acilinca(kur, monkeypatch):
+def test_dis_adrese_varsayilan_olarak_taslak_hazirlanir(kur):
     c, _, _ = kur()
-    assert c.post("/me/taslaklar/mail", json={**MAIL, "alici": ["a@gmail.com"]}).status_code == 422
-    monkeypatch.setenv("TASLAK_DIS_ALICI", "1")
     assert c.post("/me/taslaklar/mail", json={**MAIL, "alici": ["a@gmail.com"]}).status_code == 201
+
+
+@pytest.mark.parametrize("adres,kod", [("a@ankara.edu.tr", 201), ("a@eng.ankara.edu.tr", 201), ("a@gmail.com", 422),
+                                       ("a@ankara.edu.tr.evil.com", 422), ("a@evilankara.edu.tr", 422)])
+def test_sadece_kurum_ayari_acikken_alan_kisiti(kur, monkeypatch, adres, kod):
+    monkeypatch.setenv("TASLAK_SADECE_KURUM", "1")
+    c, _, _ = kur()
+    assert c.post("/me/taslaklar/mail", json={**MAIL, "alici": [adres]}).status_code == kod
 
 
 def test_beklenmeyen_gonderici_hatasi_502_ve_durum_hata(kur):

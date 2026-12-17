@@ -18,7 +18,7 @@ Model yalnızca **taslak** hazırlar; kullanıcı uygulamadaki karttan onaylayı
 - İstenen izinler: `gmail.send` (mail okuyamaz) ve `calendar.events`.
 - Refresh token veritabanında **Fernet ile şifreli** (`GOOGLE_TOKEN_KEY`); `google_baglantilari` tablosu RLS'li ve politikasızdır (yalnızca backend).
 - OAuth `state` imzalı ve 10 dakikalık; callback kullanıcıyı state'ten alır.
-- Mail alıcısı varsayılan olarak yalnızca `@ankara.edu.tr` ve alt alan adları; dışarısı `TASLAK_DIS_ALICI=1` ile açılır.
+- Mail her adrese hazırlanabilir; gönderme yalnızca kullanıcı onay kartında gerçek alıcıyı görüp bastığında olur. Sunucuyu yalnızca kuruma kısıtlamak için `TASLAK_SADECE_KURUM=1`.
 - Mail içeriği ve token loglanmaz.
 
 ## Kurulum
