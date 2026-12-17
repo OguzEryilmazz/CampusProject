@@ -59,16 +59,16 @@ def main():
     ap.add_argument("--bekleme", type=float, default=0.7,
                     help="sorular arası saniye (ücretsiz Gemini katmanında dakikada ~100 istek sınırı için)")
     ap.add_argument("--cikti", default="rag_eval/sonuclar")
+    ap.add_argument("--depo", choices=["dosya", "supabase"], default="dosya", help="hangi depoda aranacak")
     a = ap.parse_args()
 
-    url, key, embedder = supabase_url(), service_role_key(), make_embedder()
-    if not (url and key):
-        raise SystemExit("SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY .env içinde dolu olmalı")
+    embedder = make_embedder()
     if embedder is None:
         raise SystemExit("GEMINI_API_KEY (ya da OPENAI_API_KEY) .env içinde dolu olmalı")
 
     sorular = load_questions(a.sorular)
-    db = Db(url, key)
+    from app.rag.depo import rag_deposu
+    db = rag_deposu(a.depo)
 
     async def search_fn(soru, rol, fakulte, k):
         return await search(db, embedder, soru, rol or a.rol, fakulte if fakulte is not None else a.fakulte, k,

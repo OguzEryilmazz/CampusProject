@@ -54,6 +54,7 @@ def main():
     ap.add_argument("--config", default="data/kaynaklar_web.json")
     ap.add_argument("--site", help="yalnızca bu ada sahip site")
     ap.add_argument("--kuru", action="store_true", help="veritabanına yazma, yalnızca listele")
+    ap.add_argument("--depo", choices=["dosya", "supabase"], default="dosya", help="vektörler nereye yazılsın")
     args = ap.parse_args()
     siteler = json.loads(Path(args.config).read_text(encoding="utf-8"))
     if args.site:
@@ -66,15 +67,16 @@ def main():
         return
     db = embedder = None
     if not args.kuru:
-        from app.config import service_role_key, supabase_url
-        from app.db import Db
+        from app.rag.depo import rag_deposu
         from app.rag.embeddings import make_embedder
-        url, key, embedder = supabase_url(), service_role_key(), make_embedder()
-        if not (url and key and embedder):
-            raise SystemExit("SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY ve GEMINI_API_KEY dolu olmalı")
-        db = Db(url, key)
+        embedder = make_embedder()
+        if not embedder:
+            raise SystemExit("GEMINI_API_KEY dolu olmalı")
+        db = rag_deposu(args.depo)
 
     sonuc = asyncio.run(calistir(siteler, db, embedder, args.kuru))
+    if hasattr(db, "kaydet"):
+        db.kaydet()
     for ad, d in sonuc["siteler"].items():
         print(f"{d:24} {ad}")
     if not args.kuru:

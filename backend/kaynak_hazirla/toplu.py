@@ -83,19 +83,21 @@ def main():
     ap.add_argument("--tur", default="yonerge")
     ap.add_argument("--roller", default="", help="virgülle ayrılmış; boş = herkese açık (ogrenci,akademisyen,idari ...)")
     ap.add_argument("--kuru", action="store_true", help="veritabanına yazma, yalnızca listele")
+    ap.add_argument("--depo", choices=["dosya", "supabase"], default="dosya", help="vektörler nereye yazılsın")
     a = ap.parse_args()
     roller = [r.strip() for r in a.roller.split(",") if r.strip()]
 
     db = embedder = None
     if not a.kuru:
-        from app.config import service_role_key, supabase_url
-        from app.db import Db
+        from app.rag.depo import rag_deposu
         from app.rag.embeddings import make_embedder
-        url, key, embedder = supabase_url(), service_role_key(), make_embedder()
-        if not (url and key and embedder):
-            raise SystemExit("SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY ve GEMINI_API_KEY .env içinde dolu olmalı")
-        db = Db(url, key)
+        embedder = make_embedder()
+        if not embedder:
+            raise SystemExit("GEMINI_API_KEY .env içinde dolu olmalı")
+        db = rag_deposu(a.depo)
     sonuc = asyncio.run(yukle(db, embedder, a.klasor, a.kurum, a.tur, roller, a.kuru))
+    if hasattr(db, "kaydet"):
+        db.kaydet()
     for d, durum in sonuc.items():
         print(f"{durum:48} {d}")
     sayim = {}
