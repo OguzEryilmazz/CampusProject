@@ -131,23 +131,24 @@ async def ingest_all(db, embedder, config_path):
 def main():
     from dotenv import load_dotenv
 
-    from ..config import service_role_key, supabase_url
-    from ..db import Db
+    from .depo import rag_deposu
     from .embeddings import make_embedder
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     load_dotenv()
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="data/kaynaklar.json")
+    ap.add_argument("--depo", choices=["dosya", "supabase"], default="dosya", help="vektörler nereye yazılsın")
     args = ap.parse_args()
 
-    url, key, embedder = supabase_url(), service_role_key(), make_embedder()
-    if not (url and key):
-        raise SystemExit("SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY .env içinde dolu olmalı")
+    embedder = make_embedder()
     if embedder is None:
         raise SystemExit("GEMINI_API_KEY (ya da OPENAI_API_KEY) .env içinde dolu olmalı")
     print(f"Vektörleme: {embedder.model_id}")
-    sonuc = asyncio.run(ingest_all(Db(url, key), embedder, args.config))
+    depo = rag_deposu(args.depo)
+    sonuc = asyncio.run(ingest_all(depo, embedder, args.config))
+    if hasattr(depo, "kaydet"):
+        depo.kaydet()
     for baslik, durum in sonuc.items():
         print(f"{durum:10} {baslik}")
 

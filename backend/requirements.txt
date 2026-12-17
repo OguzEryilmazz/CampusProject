@@ -11,3 +11,4 @@ pypdf
 python-multipart
 google-genai
 fastmcp
+numpy

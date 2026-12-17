@@ -22,6 +22,7 @@ from .config import (firebase_service_account_file, service_role_key, supabase_a
 from .db import Db
 from .ego import EgoClient, EgoError
 from .push import FcmSender, service_account_provider
+from .rag.depo import DosyaDepo
 from .rag.embeddings import make_embedder
 from .rag.search import search as rag_search
 from .schemas import (DuyuruOut, ArrivalsOut, ChatIn, ChatOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
@@ -36,7 +37,7 @@ log = logging.getLogger("app")
 
 STATIC = Path(__file__).parent / "static"
 ego = EgoClient()
-state = {"db": None, "push": None, "embedder": None, "scheduler": False,"gonderici": None,
+state = {"db": None, "rag": None, "push": None, "embedder": None, "scheduler": False, "gonderici": None,
          "chat_model": None, "chat_mcp": None}   # chat_mcp: token -> MCP istemcisi (async bağlam yöneticisi)
 
 
@@ -69,6 +70,8 @@ async def _asil_lifespan(app):
                 log.exception("Firebase hizmet hesabı okunamadı, push kapalı")
         else:
             log.warning("FIREBASE_SERVICE_ACCOUNT_FILE yok: push kapalı, bildirimler yalnızca kaydedilir")
+        # RAG deposu: varsayılan olarak backend'in içindeki dosya (RAG_DEPO=supabase ile eski Supabase yolu)
+        state["rag"] = db if os.environ.get("RAG_DEPO", "dosya") == "supabase" else DosyaDepo.yukle()
         state["embedder"] = make_embedder()
         if state["embedder"]:
             log.info("RAG araması açık (%s)", state["embedder"].model_id)
@@ -131,6 +134,11 @@ def _db():
         raise HTTPException(503, "Sunucu ayarı eksik (service_role anahtarı)")
     return state["db"]
 app.include_router(taslak_router(_db, get_current_user, lambda: state["gonderici"]))
+
+
+def _rag():
+    """RAG deposu (dosya ya da Supabase); kullanıcı/profil işleri yine _db() ile yapılır."""
+    return state["rag"] or _db()
 
 
 # ---------------------------------------------------------------- Sistem
@@ -260,7 +268,7 @@ async def rag_search_endpoint(q: str = Query(min_length=2, max_length=500, descr
         raise HTTPException(503, "RAG ayarı eksik (GEMINI_API_KEY ya da OPENAI_API_KEY)")
     rol, fakulte = await db.user_scope(user["id"])
     try:
-        return {"sonuclar": await rag_search(db, state["embedder"], q, rol, fakulte, k)}
+        return {"sonuclar": await rag_search(_rag(), state["embedder"], q, rol, fakulte, k)}
     except Exception:
         log.exception("RAG araması başarısız")
         raise HTTPException(503, "Arama şu an yapılamıyor")
@@ -283,8 +291,9 @@ async def duyurular(limit: int = Query(20, ge=1, le=50), offset: int = Query(0, 
     db = _db()
     rol, fakulte = await db.user_scope(user["id"])
     try:
-        belgeler = await db.list_documents("duyuru", rol, fakulte, limit, offset)
-        ilk = await db.first_chunks([b["id"] for b in belgeler])
+        rag = _rag()
+        belgeler = await rag.list_documents("duyuru", rol, fakulte, limit, offset)
+        ilk = await rag.first_chunks([b["id"] for b in belgeler])
     except Exception:
         log.exception("Duyurular okunamadı")
         raise HTTPException(503, "Duyurular şu an alınamıyor")

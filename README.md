@@ -186,3 +186,5 @@ python -m pytest
 ```
 
 Testler gerçek servislere bağlanmaz, EGO, Supabase, FCM ve OpenAI sahte servislerle değiştirilmiştir. Bu yüzden gerçek servislerle çalışma ayrıca elle denenmelidir.
+
+- RAG verisi backend'in içinde (dosya): [docs/rag_depo.md](docs/rag_depo.md)

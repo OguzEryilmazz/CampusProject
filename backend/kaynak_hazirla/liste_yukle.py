@@ -87,6 +87,7 @@ def main():
     ap.add_argument("liste")
     ap.add_argument("--kuru", action="store_true", help="veritabanına yazma, yalnızca indir ve göster")
     ap.add_argument("--site", help="yalnızca adresinde bu metin geçen satırlar (örn. ai.eng.ankara.edu.tr); büyük listeyi parça parça yüklemek için")
+    ap.add_argument("--depo", choices=["dosya", "supabase"], default="dosya", help="vektörler nereye yazılsın")
     a = ap.parse_args()
     satirlar = satirlari_oku(a.liste)
     if a.site:
@@ -96,18 +97,19 @@ def main():
 
     db = embedder = None
     if not a.kuru:
-        from app.config import service_role_key, supabase_url
-        from app.db import Db
+        from app.rag.depo import rag_deposu
         from app.rag.embeddings import make_embedder
-        url, key, embedder = supabase_url(), service_role_key(), make_embedder()
-        if not (url and key and embedder):
-            raise SystemExit("SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY ve GEMINI_API_KEY .env içinde dolu olmalı")
-        db = Db(url, key)
+        embedder = make_embedder()
+        if not embedder:
+            raise SystemExit("GEMINI_API_KEY .env içinde dolu olmalı")
+        db = rag_deposu(a.depo)
 
     async def calis():
         async with Cekici() as c:
             return await yukle(db, embedder, satirlar, c, a.kuru)
     sonuc = asyncio.run(calis())
+    if hasattr(db, "kaydet"):
+        db.kaydet()
     for u, d in sonuc.items():
         print(f"{d:70} {u.rsplit('/', 1)[-1][:60]}")
     sayim = {}
