@@ -1,10 +1,12 @@
 """EGO canlı otobüs servisi adapter'ı (resmi olmayan endpoint)."""
 import asyncio
+import logging
 import re
 import time
 
 import httpx
 
+log = logging.getLogger("ego")
 URL = "https://egocptsrvand.ego.gov.tr/mblSrv14/service.asp"
 HEADERS = {"User-Agent": "okul-bitirme-projesi/0.1"}
 CACHE_TTL = 30  # saniye, durak başına paylaşılan önbellek
@@ -66,6 +68,8 @@ class EgoClient:
             r.raise_for_status()
             data = r.json()
         except (httpx.HTTPError, ValueError) as e:
+            code = getattr(getattr(e, "response", None), "status_code", None)
+            log.warning("EGO isteği başarısız (durak=%s, %s%s)", durak, type(e).__name__, f", HTTP {code}" if code else "")
             raise EgoError(str(e)) from e
         if str(data.get("status")).upper() != "TRUE":
             raise EgoError(f"EGO status: {data.get('status')}")
