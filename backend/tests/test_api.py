@@ -139,6 +139,12 @@ def test_me_stops_tum_hatlar_suzgeci_kapatir(client):
     assert {v["hat_no"] for v in ev["canli"]} == {"114-1", "101"} and ev["filtre_aktif"] is False
 
 
+def test_me_stops_ana_hat_numarasi_alt_hatlari_kapsar(client, monkeypatch):
+    monkeypatch.setitem(main.state, "db", FakeDb(hatlar={"Gölbaşı": {"114", "115"}}))
+    ev, _ = client.get("/me/stops", headers=H).json()
+    assert [v["hat_no"] for v in ev["canli"]] == ["114-1"] and ev["filtre_aktif"] is True    # '114' → '114-1'; 101 elenir
+
+
 def test_me_notifications_limit(client):
     r = client.get("/me/notifications", params={"limit": 5}, headers=H)
     assert r.status_code == 200 and r.json()[0]["mesaj"] == "m" and r.json()[0]["sent_at"] is None

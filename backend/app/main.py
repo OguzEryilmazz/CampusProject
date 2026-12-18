@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 
 from . import chat as chat_mod
 from . import mcp_gomulu
+from .rules import hat_uygun
 from .auth import get_current_user, oauth2, password_login
 from .config import (firebase_service_account_file, google_ayari, service_role_key, supabase_anon_key,
                      supabase_url)
@@ -214,7 +215,7 @@ async def my_stops(tum_hatlar: bool = Query(False, description="true ise kampüs
             arr = await ego.arrivals(s["durak_no"])
         except EgoError:
             return {**s, "canli": [], "filtre_aktif": bool(hatlar), "veri_alinamadi": True, "stale": False}
-        canli = [v for v in arr["canli"] if v["hat_no"] in hatlar] if hatlar else arr["canli"]
+        canli = [v for v in arr["canli"] if hat_uygun(v["hat_no"], hatlar)] if hatlar else arr["canli"]
         return {**s, "canli": canli, "filtre_aktif": bool(hatlar), "veri_alinamadi": False,
                 "stale": arr["stale"]}
 

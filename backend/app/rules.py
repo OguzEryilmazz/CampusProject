@@ -24,13 +24,25 @@ def in_window(now, start, before=WINDOW_BEFORE_MIN):
     return begin - timedelta(minutes=before) <= now < begin
 
 
+def ana_hat(hat_no) -> str:
+    """'114-1' -> '114'; '114' -> '114'. Alt hat eki ('-1', '-4') ana numaradan sonra gelir."""
+    return str(hat_no or "").strip().split("-", 1)[0]
+
+
+def hat_uygun(hat_no, hatlar) -> bool:
+    """hatlar kümesi tam hat numarası ('114-1') ya da ana numara ('114') içerebilir; ana numara tüm alt hatları kapsar.
+    Karşılaştırma tam ana numaraya göredir, '114' hattı '1140' ya da '2114' ile eşleşmez."""
+    h = str(hat_no or "").strip()
+    return h in hatlar or ana_hat(h) in hatlar
+
+
 def select_vehicles(arrivals, hatlar, max_dk):
     """Kullanıcının kampüs hatlarından, en fazla max_dk uzaktaki tüm canlı araçlar (yakından uzağa)."""
     if arrivals.get("stale"):  # eski veriye dayanarak bildirim gönderme
         return []
     uygun = [
         c for c in arrivals["canli"]
-        if c["hat_no"] in hatlar and c["dakika"] is not None and c["dakika"] <= max_dk
+        if hat_uygun(c["hat_no"], hatlar) and c["dakika"] is not None and c["dakika"] <= max_dk
     ]
     return sorted(uygun, key=lambda c: c["dakika"])
 
