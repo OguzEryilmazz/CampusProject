@@ -198,15 +198,16 @@ async def me(user: dict = Depends(get_current_user)):
 
 @app.get("/me/stops", tags=["Kullanıcı"], response_model=list[StopOut],
          summary="Favori duraklarım ve canlı araçlar (filtrelenmiş)")
-async def my_stops(user: dict = Depends(get_current_user)):
+async def my_stops(tum_hatlar: bool = Query(False, description="true ise kampüs hat süzgeci uygulanmaz, durağa gelen tüm hatlar döner."),
+                   user: dict = Depends(get_current_user)):
     """Favori duraklarım ve her durakta **yalnızca kampüsüme hizmet veren hatların** canlı araçları.
 
-    Kampüsüm için hat listesi tanımlı değilse tüm araçlar gösterilir (`filtre_aktif: false`).
+    Kampüsüm için hat listesi tanımlı değilse ya da `tum_hatlar=true` ise tüm araçlar gösterilir (`filtre_aktif: false`).
     """
     db = _db()
     stops, prof = await asyncio.gather(db.favorite_stops_of(user["id"]), db.profile_of(user["id"]))
     kampus = (prof or {}).get("kampus")
-    hatlar = (await db.campus_lines([kampus])).get(kampus, set()) if kampus else set()
+    hatlar = set() if tum_hatlar else ((await db.campus_lines([kampus])).get(kampus, set()) if kampus else set())
 
     async def one(s):
         try:

@@ -134,6 +134,11 @@ def test_me_stops_hat_listesi_tanimsizsa_hepsini_gosterir(client, monkeypatch):
     assert {v["hat_no"] for v in ev["canli"]} == {"114-1", "101"} and ev["filtre_aktif"] is False
 
 
+def test_me_stops_tum_hatlar_suzgeci_kapatir(client):
+    ev, _ = client.get("/me/stops", params={"tum_hatlar": "true"}, headers=H).json()
+    assert {v["hat_no"] for v in ev["canli"]} == {"114-1", "101"} and ev["filtre_aktif"] is False
+
+
 def test_me_notifications_limit(client):
     r = client.get("/me/notifications", params={"limit": 5}, headers=H)
     assert r.status_code == 200 and r.json()[0]["mesaj"] == "m" and r.json()[0]["sent_at"] is None
