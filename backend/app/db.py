@@ -234,3 +234,19 @@ class Db:
     async def google_baglanti_sil(self, user_id):
         r = await self.http.delete(f"{self.base}/google_hesap_baglantilari", params={"user_id": f"eq.{user_id}"}, headers=self.headers)
         r.raise_for_status()
+
+    # ---- Takip edilen fakülteler ----
+    async def fakulteler_of(self, user_id):
+        rows = await self._get("kullanici_fakulteleri", {"user_id": f"eq.{user_id}", "select": "fakulte_kodu",
+                                                        "order": "eklendi.asc"})
+        return [r["fakulte_kodu"] for r in rows]
+
+    async def fakulteleri_ayarla(self, user_id, kodlar):
+        """Kullanıcının takip listesini verilen kümeyle değiştirir (yalnızca bu kullanıcının satırlarına dokunur)."""
+        r = await self.http.delete(f"{self.base}/kullanici_fakulteleri", params={"user_id": f"eq.{user_id}"}, headers=self.headers)
+        r.raise_for_status()
+        if kodlar:
+            r = await self.http.post(f"{self.base}/kullanici_fakulteleri", headers=self.headers,
+                                     json=[{"user_id": user_id, "fakulte_kodu": k} for k in kodlar])
+            r.raise_for_status()
+

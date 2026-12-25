@@ -43,6 +43,24 @@ async def takvim_taslagi_hazirla(baslik: str, baslangic: str, bitis: str, yer: s
     return await _guvenli(is_)
 
 
+DERS_SONRAKI_ADIM = ("Taslak kaydedildi ama DERSLER TAKVİME EKLENMEDİ. Kullanıcıya kaç ders, hangi dönem aralığı ve hatırlatma "
+                     "süresini kısaca özetle ve uygulamadaki onay kartından Ekle'ye basması gerektiğini söyle. Eklediğini söyleme.")
+
+
+async def ders_programi_taslagi_hazirla(bitis_tarihi: str, hatirlatma_dk: int | None = None,
+                                        baslangic_tarihi: str | None = None) -> dict:
+    async def is_():
+        govde = {"bitis_tarihi": bitis_tarihi}
+        if hatirlatma_dk is not None:
+            govde["hatirlatma_dk"] = hatirlatma_dk
+        if baslangic_tarihi:
+            govde["baslangic_tarihi"] = baslangic_tarihi
+        t = await backend_post("/me/taslaklar/ders-programi", govde)
+        ic = t.get("icerik") or {}
+        return {**_taslak(t), "ders_sayisi": len(ic.get("dersler") or []), "sonraki_adim": DERS_SONRAKI_ADIM}
+    return await _guvenli(is_)
+
+
 async def taslaklarim_getir(durum: str | None = None, limit: int = 5) -> dict:
     async def is_():
         params = {"limit": max(1, min(limit, 20))}

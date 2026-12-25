@@ -72,3 +72,14 @@ def test_taslaklarim_getir_filtre_ve_limit(sahte_backend):
     assert c["toplam"] == 1 and c["taslaklar"][0]["taslak_id"] == 7 and c["taslaklar"][0]["gonderildi"] is None
     calistir(t.taslaklarim_getir())
     assert dict(istekler[1].url.params) == {"limit": "5"}
+
+
+def test_ders_programi_taslagi_ders_listesi_gondermez_ve_eklenmedigini_soyler(sahte_backend):
+    ic = {"dersler": [{"baslik": "A"}, {"baslik": "B"}]}
+    istekler = sahte_backend(lambda r: httpx.Response(201, json={**TASLAK, "tur": "ders_programi", "icerik": ic}))
+    c = calistir(t.ders_programi_taslagi_hazirla("2027-01-22", 60))
+    assert c["ders_sayisi"] == 2 and "EKLENMEDİ" in c["sonraki_adim"] and c["tur"] == "ders_programi"
+    assert istekler[0].url.path == "/me/taslaklar/ders-programi"
+    assert json.loads(istekler[0].content) == {"bitis_tarihi": "2027-01-22", "hatirlatma_dk": 60}
+    calistir(t.ders_programi_taslagi_hazirla("2027-01-22"))
+    assert json.loads(istekler[1].content) == {"bitis_tarihi": "2027-01-22"}

@@ -9,7 +9,7 @@ Güvenlik tasarımı:
 import logging
 import os
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Literal, Protocol
 from zoneinfo import ZoneInfo
 
@@ -124,9 +124,34 @@ class TakvimIn(BaseModel):
         return self
 
 
+MAX_DERS = 40
+MAX_DONEM = timedelta(days=200)
+
+
+class DersProgramiIn(BaseModel):
+    """Ders programını takvime haftalık tekrarla ekleme isteği. Ders listesini SUNUCU kullanıcının kendi programından alır."""
+    bitis_tarihi: date = Field(description="Dönem sonu (bu güne kadar her hafta tekrarlanır), örn. 2027-01-22")
+    baslangic_tarihi: date | None = Field(None, description="Boşsa bugün. İlk haftanın dersleri bu tarihten itibaren eklenir.")
+    hatirlatma_dk: int | None = Field(None, ge=0, le=1440, description="Dersten kaç dk önce takvim hatırlatması (boşsa varsayılan)")
+
+    @model_validator(mode="after")
+    def _donem(self):
+        bas = self.baslangic_tarihi or _simdi().date()
+        if self.bitis_tarihi < bas:
+            raise ValueError("Bitiş tarihi başlangıçtan önce olamaz")
+        if self.bitis_tarihi - bas > MAX_DONEM:
+            raise ValueError("Dönem en fazla 200 gün olabilir")
+        self.baslangic_tarihi = bas
+        return self
+
+
+def _saat(v) -> str:
+    return str(v)[:5]
+
+
 class TaslakOut(BaseModel):
     id: int
-    tur: Literal["mail", "takvim"]
+    tur: Literal["mail", "takvim", "ders_programi"]
     icerik: dict
     durum: str = Field(description="taslak, onaylandi, gonderildi, iptal, hata")
     olusturuldu: str
@@ -163,6 +188,24 @@ def router_olustur(get_db, get_user, get_gonderici) -> APIRouter:
         """Etkinlik taslağı kaydeder. **Takvime eklemez**; ekleme `/onayla` ile ve kullanıcı onayıyla olur."""
         icerik = body.model_dump(mode="json")
         return await _kaydet(user, "takvim", icerik)
+
+    @r.post("/ders-programi", response_model=TaslakOut, status_code=201,
+            summary="Ders programını takvime ekleme taslağı oluştur")
+    async def ders_programi_taslagi(body: DersProgramiIn, user: dict = Depends(get_user)):
+        """Kullanıcının kayıtlı ders programından, dönem boyunca haftalık tekrarlı etkinlikler için TASLAK hazırlar.
+        **Takvime eklemez**; ekleme `/onayla` ile ve kullanıcı onayıyla olur. Ders listesi sunucuda kullanıcının kendi
+        programından alınır (istemci/model ders listesi gönderemez)."""
+        satirlar = await get_db().schedule_of(user["id"])
+        if not satirlar:
+            raise HTTPException(422, "Kayıtlı ders programı yok")
+        if len(satirlar) > MAX_DERS:
+            raise HTTPException(422, f"Ders programı en fazla {MAX_DERS} satır olabilir")
+        icerik = {"baslangic_tarihi": body.baslangic_tarihi.isoformat(), "bitis_tarihi": body.bitis_tarihi.isoformat(),
+                  "hatirlatma_dk": body.hatirlatma_dk,
+                  "dersler": [{"gun": int(d["gun"]), "baslangic": _saat(d["baslangic"]), "bitis": _saat(d["bitis"]),
+                               "baslik": str(d["baslik"])[:200], "yer": (str(d["yer"])[:200] if d.get("yer") else None)}
+                              for d in satirlar]}
+        return await _kaydet(user, "ders_programi", icerik)
 
     @r.get("", response_model=list[TaslakOut], summary="Taslaklarım")
     async def taslaklarim(durum: str | None = Query(None, pattern="^(taslak|onaylandi|gonderildi|iptal|hata)$"),

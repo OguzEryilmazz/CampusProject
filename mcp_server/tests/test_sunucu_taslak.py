@@ -7,7 +7,7 @@ from kampus_mcp.server import SURUM, TALIMAT, mcp
 BEKLENEN = {
     "profilim_getir", "favori_duraklarim_getir", "ders_programim_getir", "siradaki_dersim_getir",
     "okula_gelis_ozeti", "durak_yaklasan_araclar", "bildirimlerim_getir", "dokuman_ara",
-    "mail_taslagi_hazirla", "takvim_taslagi_hazirla", "taslaklarim_getir",
+    "mail_taslagi_hazirla", "takvim_taslagi_hazirla", "taslaklarim_getir", "ders_programi_taslagi_hazirla",
 }
 
 
@@ -34,6 +34,7 @@ def test_taslak_araclari_gonderilmedigini_aciklamada_belirtir():
     a = _araclar()
     assert "GÖNDERMEZ" in a["mail_taslagi_hazirla"].description
     assert "EKLEMEZ" in a["takvim_taslagi_hazirla"].description
+    assert "EKLEMEZ" in a["ders_programi_taslagi_hazirla"].description
     assert "YALNIZCA TASLAK" in TALIMAT and "gönderdim" in TALIMAT
 
 
@@ -47,6 +48,7 @@ def test_taslak_arac_semalari_sinirlari_tasir():
     assert alici["maxItems"] == 5 and alici["minItems"] == 1
     assert set(_sema(a["mail_taslagi_hazirla"])["required"]) == {"alici", "konu", "govde"}
     assert set(_sema(a["takvim_taslagi_hazirla"])["required"]) == {"baslik", "baslangic", "bitis"}
+    assert _sema(a["ders_programi_taslagi_hazirla"])["required"] == ["bitis_tarihi"]   # ders listesi parametresi yok
 
 
 def test_surum_bildirilir():

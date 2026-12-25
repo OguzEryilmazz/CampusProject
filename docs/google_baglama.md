@@ -10,6 +10,7 @@ Model yalnızca **taslak** hazırlar; kullanıcı uygulamadaki karttan onaylayı
 | `GET /google/callback` | Google'ın yönlendirdiği adres (uygulama çağırmaz) |
 | `POST /google/ayril` | Bağlantıyı keser, token'ı Google'da iptal eder ve siler |
 | `POST /me/taslaklar/mail` · `/takvim` | Taslak oluşturur (hiçbir şey göndermez) |
+| `POST /me/taslaklar/ders-programi` | Gövde: `{bitis_tarihi, baslangic_tarihi?, hatirlatma_dk?}`. Dersleri sunucu kullanıcının kendi programından alır; onaylanınca her ders için haftalık tekrarlı etkinlik ve (verildiyse) takvim hatırlatması açılır. Aynı ders ikinci kez eklenmez |
 | `GET /me/taslaklar?durum=taslak` | Bekleyen taslaklar (onay kartı bundan çizilir) |
 | `POST /me/taslaklar/{id}/onayla` | Kullanıcı onayı: gönderir/ekler. 409 işlendi · 410 süresi doldu · 412 Google bağlı değil (taslak korunur) · 502 gönderilemedi · 503 kapalı |
 | `DELETE /me/taslaklar/{id}` | İptal |

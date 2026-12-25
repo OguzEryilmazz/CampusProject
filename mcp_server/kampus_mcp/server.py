@@ -9,7 +9,7 @@ from starlette.responses import JSONResponse
 from . import araclar, config, taslak_araclari
 from .auth_middleware import KimlikZorunlu
 
-SURUM = "0.7.0"
+SURUM = "0.8.0"
 
 # Sunucunun kimliği: araçların nasıl kullanılacağını her MCP istemcisine bildirir.
 # (Karakter, ton ve tarih gibi sohbet servisine ait şeyler burada değil, sohbet servisinde.)
@@ -26,6 +26,7 @@ Araç seçimi:
 - dokuman_ara: yönetmelik ve duyurularda kaynaklı arama. Sonuçta baslik ve madde ile kaynağı belirt.
 - mail_taslagi_hazirla ve takvim_taslagi_hazirla: kullanıcı bu mesajında açıkça "mail at", "takvime ekle" derse kullan. Bunlar YALNIZCA TASLAK kaydeder; hiçbir mail gönderilmez ve takvime hiçbir şey eklenmez. Kullanıcı uygulamadaki onay kartından Gönder ya da Ekle'ye basınca gider. Taslak sonrası "gönderdim" ya da "ekledim" deme, taslağı özetle ve kartı onaylamasını söyle. Alıcı, konu, tarih ve saat gibi eksik bilgiyi uydurma, kullanıcıya sor.
 - taslaklarim_getir: bekleyen ve geçmiş taslaklar.
+- ders_programi_taslagi_hazirla: kullanıcı bu mesajında "ders programımı takvime ekle" derse kullan. Dersleri sunucu kullanıcının kendi programından alır, sen ders listesi yazmazsın. Dönem bitiş tarihini kullanıcıya sor, uydurma; hatırlatmayı ("dersten 1 saat önce haber ver" gibi) dakikaya çevir. Bu da YALNIZCA TASLAKTIR: ekleme uygulamadaki onay kartından olur.
 
 Dikkat:
 - Otobüs verisi EGO'nun resmi olmayan servisinden gelir; eski_veri true ise güncel olmayabilir.
@@ -209,6 +210,23 @@ async def taslaklarim_getir(
     Dönen alanlar: toplam, taslaklar[] (taslak_id, tur, durum, icerik, gecerlilik, olusturuldu, gonderildi).
     """
     return await taslak_araclari.taslaklarim_getir(durum, limit)
+
+
+@mcp.tool()
+async def ders_programi_taslagi_hazirla(
+    bitis_tarihi: Annotated[str, Field(description="Dönem sonu, ISO tarih (YYYY-MM-DD), örn. 2027-01-22. Kullanıcıya sor, uydurma.")],
+    hatirlatma_dk: Annotated[int | None, Field(ge=0, le=1440, description="Dersten kaç dakika önce takvim hatırlatması (örn. 60). Söylenmediyse boş bırak.")] = None,
+    baslangic_tarihi: Annotated[str | None, Field(description="İsteğe bağlı başlangıç (YYYY-MM-DD). Boşsa bugün.")] = None,
+) -> dict:
+    """Kullanıcının kayıtlı ders programını takvime HAFTALIK TEKRARLA ekleme TASLAĞI kaydeder. TAKVİME EKLEMEZ.
+
+    Yalnızca kullanıcı bu mesajında açıkça isterse kullan ("ders programımı takvime ekle", "dersten 1 saat önce hatırlat" gibi).
+    Dersleri sunucu kullanıcının kendi programından alır; ders listesi gönderme. Dönem bitiş tarihi belli değilse önce sor.
+    Taslak, kullanıcı uygulamadaki onay kartından Ekle'ye basana kadar bekler; "ekledim" deme. Ders programı boşsa
+    kullanıcıya önce programını girmesi gerektiğini söyle.
+    Dönen alanlar: taslak_id, tur (ders_programi), durum (taslak), ders_sayisi, icerik, gecerlilik (24 saat), sonraki_adim.
+    """
+    return await taslak_araclari.ders_programi_taslagi_hazirla(bitis_tarihi, hatirlatma_dk, baslangic_tarihi)
 
 
 def uygulama():

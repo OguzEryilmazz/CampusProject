@@ -29,6 +29,7 @@ from .rag.search import search as rag_search
 from .schemas import (DuyuruOut, ArrivalsOut, ChatIn, ChatOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
                       SearchOut, StopOut, TokenOut)
 from .scheduler import TZ, safe_run
+from .fakulteler import router_olustur as fakulte_router
 from .google import GoogleServisi, router_olustur as google_router
 from .taslaklar import router_olustur as taslak_router
 
@@ -146,6 +147,7 @@ def _db():
     return state["db"]
 app.include_router(taslak_router(_db, get_current_user, lambda: state["gonderici"]))
 app.include_router(google_router(_db, get_current_user, lambda: state["google"]))
+app.include_router(fakulte_router(_db, get_current_user))
 
 
 def _rag():

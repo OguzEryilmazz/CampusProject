@@ -1,0 +1,29 @@
+{
+  "_not": "url: yalnızca resmî olarak doğrulanmış adresler. Boş (null) olanlar doldurulana kadar uygulamada 'Web sayfası yakında' gösterilir. Yeni adres eklerken tarayıcıda açılıp resmî sayfa olduğu doğrulanmalıdır. Kod (kod) değişmez; ad ve url değişebilir.",
+  "fakulteler": [
+    {"kod": "dtcf", "ad": "Dil ve Tarih-Coğrafya Fakültesi", "url": null},
+    {"kod": "dis-hekimligi", "ad": "Diş Hekimliği Fakültesi", "url": null},
+    {"kod": "eczacilik", "ad": "Eczacılık Fakültesi", "url": null},
+    {"kod": "egitim-bilimleri", "ad": "Eğitim Bilimleri Fakültesi", "url": "https://egitim.ankara.edu.tr"},
+    {"kod": "fen", "ad": "Fen Fakültesi", "url": null},
+    {"kod": "hukuk", "ad": "Hukuk Fakültesi", "url": null},
+    {"kod": "ilahiyat", "ad": "İlahiyat Fakültesi", "url": null},
+    {"kod": "iletisim", "ad": "İletişim Fakültesi", "url": "https://www.ilef.ankara.edu.tr"},
+    {"kod": "muhendislik", "ad": "Mühendislik Fakültesi", "url": null,
+     "bolumler": [
+       {"ad": "Bilgisayar Mühendisliği", "url": "https://comp.eng.ankara.edu.tr"},
+       {"ad": "Yapay Zekâ ve Veri Mühendisliği", "url": "https://ai.eng.ankara.edu.tr"},
+       {"ad": "Yazılım Mühendisliği", "url": "https://sw.eng.ankara.edu.tr"},
+       {"ad": "Elektrik-Elektronik Mühendisliği", "url": "https://eee.ankara.edu.tr"},
+       {"ad": "Gıda Mühendisliği", "url": "https://food.eng.ankara.edu.tr"},
+       {"ad": "Kimya Mühendisliği", "url": "https://chem.eng.ankara.edu.tr"},
+       {"ad": "Jeofizik Mühendisliği", "url": "https://geop.eng.ankara.edu.tr"}
+     ]},
+    {"kod": "saglik-bilimleri", "ad": "Sağlık Bilimleri Fakültesi", "url": null},
+    {"kod": "siyasal", "ad": "Siyasal Bilgiler Fakültesi", "url": null},
+    {"kod": "spor-bilimleri", "ad": "Spor Bilimleri Fakültesi", "url": null},
+    {"kod": "tip", "ad": "Tıp Fakültesi", "url": null},
+    {"kod": "veteriner", "ad": "Veteriner Fakültesi", "url": null},
+    {"kod": "ziraat", "ad": "Ziraat Fakültesi", "url": null}
+  ]
+}

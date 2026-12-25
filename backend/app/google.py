@@ -15,6 +15,7 @@ import json
 import logging
 import secrets
 import time
+from datetime import date, timedelta
 from email.message import EmailMessage
 from urllib.parse import urlencode
 
@@ -155,6 +156,19 @@ class GoogleServisi:
         return r.json()["access_token"]
 
     # ------------------------------------------------------------ gönderici (taslaklar.Gonderici)
+    async def _google_istegi(self, user_id: str, yontem: str, adres: str, baslik: dict, *, json_govde=None, params=None):
+        try:
+            r = await self.http.request(yontem, adres, json=json_govde, params=params, headers=baslik)
+        except httpx.HTTPError:
+            raise GondermeHatasi()
+        if r.status_code == 401 or (r.status_code == 403 and "insufficient" in r.text.lower()):
+            await self.db.google_baglanti_sil(user_id)   # yetki geri çekilmiş ya da kapsam eksik: yeniden bağlansın
+            raise BaglantiYok()
+        if r.status_code >= 300:
+            log.error("Google %s %s başarısız (HTTP %s)", yontem, adres.rsplit("/", 1)[-1], r.status_code)   # gövde loglanmaz
+            raise GondermeHatasi()
+        return r
+
     async def gonder(self, user_id: str, tur: str, icerik: dict) -> None:
         erisim = await self._erisim_tokeni(user_id)
         baslik = {"Authorization": f"Bearer {erisim}"}
@@ -163,7 +177,7 @@ class GoogleServisi:
             m["To"] = ", ".join(icerik["alici"])
             m["Subject"] = icerik["konu"]
             m.set_content(icerik["govde"])
-            adres, govde = GMAIL_GONDER, {"raw": _b64(m.as_bytes())}
+            await self._google_istegi(user_id, "POST", GMAIL_GONDER, baslik, json_govde={"raw": _b64(m.as_bytes())})
         elif tur == "takvim":
             olay = {"summary": icerik["baslik"],
                     "start": {"dateTime": icerik["baslangic"], "timeZone": TZ_AD},
@@ -172,19 +186,35 @@ class GoogleServisi:
                 olay["location"] = icerik["yer"]
             if icerik.get("aciklama"):
                 olay["description"] = icerik["aciklama"]
-            adres, govde = TAKVIM_EKLE, olay
+            await self._google_istegi(user_id, "POST", TAKVIM_EKLE, baslik, json_govde=olay)
+        elif tur == "ders_programi":
+            await self._ders_programi(user_id, baslik, icerik)
         else:
             raise GondermeHatasi()
-        try:
-            r = await self.http.post(adres, json=govde, headers=baslik)
-        except httpx.HTTPError:
-            raise GondermeHatasi()
-        if r.status_code == 401 or (r.status_code == 403 and "insufficient" in r.text.lower()):
-            await self.db.google_baglanti_sil(user_id)   # yetki geri çekilmiş ya da kapsam eksik: yeniden bağlansın
-            raise BaglantiYok()
-        if r.status_code >= 300:
-            log.error("Google %s isteği başarısız (HTTP %s)", tur, r.status_code)   # gövde loglanmaz
-            raise GondermeHatasi()
+
+    async def _ders_programi(self, user_id: str, baslik: dict, icerik: dict) -> None:
+        """Her ders için dönem sonuna kadar haftalık tekrarlı etkinlik açar. Daha önce eklenmiş ders atlanır (yinelenme yok)."""
+        bas, bit = date.fromisoformat(icerik["baslangic_tarihi"]), date.fromisoformat(icerik["bitis_tarihi"])
+        dk = icerik.get("hatirlatma_dk")
+        for d in icerik["dersler"]:
+            ilk = bas + timedelta(days=(int(d["gun"]) - bas.isoweekday()) % 7)
+            if ilk > bit:
+                continue
+            anahtar = hashlib.sha256(f"{user_id}|{d['gun']}|{d['baslangic']}|{d['baslik']}".encode()).hexdigest()[:24]
+            var = await self._google_istegi(user_id, "GET", TAKVIM_EKLE, baslik, params={
+                "privateExtendedProperty": f"kampus_ders={anahtar}", "maxResults": 1, "fields": "items(id)"})
+            if var.json().get("items"):
+                continue
+            olay = {"summary": d["baslik"],
+                    "start": {"dateTime": f"{ilk.isoformat()}T{d['baslangic']}:00", "timeZone": TZ_AD},
+                    "end": {"dateTime": f"{ilk.isoformat()}T{d['bitis']}:00", "timeZone": TZ_AD},
+                    "recurrence": [f"RRULE:FREQ=WEEKLY;UNTIL={bit:%Y%m%d}T205959Z"],   # 23:59:59 Türkiye saati = 20:59:59Z
+                    "extendedProperties": {"private": {"kampus_ders": anahtar}}}
+            if d.get("yer"):
+                olay["location"] = d["yer"]
+            if dk is not None:
+                olay["reminders"] = {"useDefault": False, "overrides": [{"method": "popup", "minutes": int(dk)}]}
+            await self._google_istegi(user_id, "POST", TAKVIM_EKLE, baslik, json_govde=olay)
 
 
 _SAYFA = """<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
