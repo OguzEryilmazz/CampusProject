@@ -250,3 +250,33 @@ class Db:
                                      json=[{"user_id": user_id, "fakulte_kodu": k} for k in kodlar])
             r.raise_for_status()
 
+    # ---- Duyuru akışı ----
+    async def duyuru_kaynagi_var_mi(self, kaynak_kodu):
+        rows = await self._get("duyuru_akisi", {"kaynak_kodu": f"eq.{kaynak_kodu}", "select": "url", "limit": "1"})
+        return bool(rows)
+
+    async def duyurulari_ekle(self, satirlar):
+        """Yeni duyuruları ekler, YALNIZCA gerçekten eklenenleri döndürür (url zaten varsa atlanır)."""
+        if not satirlar:
+            return []
+        r = await self.http.post(f"{self.base}/duyuru_akisi", params={"on_conflict": "url"}, json=satirlar,
+                                 headers={**self.headers, "Prefer": "resolution=ignore-duplicates,return=representation"})
+        r.raise_for_status()
+        return r.json()
+
+    async def fakulte_takipcileri(self, fakulte_kodu):
+        rows = await self._get("kullanici_fakulteleri", {"fakulte_kodu": f"eq.{fakulte_kodu}", "select": "user_id"})
+        return [r["user_id"] for r in rows]
+
+    async def duyuru_akisi_of(self, kodlar, limit=30):
+        """Takip edilen fakülte kodlarının son duyuruları. 'genel' kodu fakulte_kodu boş olan genel duyuruları kapsar."""
+        if not kodlar:
+            return []
+        fak = [k for k in kodlar if k != "genel"]
+        kosullar = []
+        if fak:
+            kosullar.append("fakulte_kodu.in.(" + ",".join(f'"{k}"' for k in fak) + ")")
+        if "genel" in kodlar:
+            kosullar.append("fakulte_kodu.is.null")
+        return await self._get("duyuru_akisi", {"or": "(" + ",".join(kosullar) + ")", "order": "eklendi.desc", "limit": str(limit),
+                                                "select": "url,kaynak_ad,fakulte_kodu,baslik,tarih,eklendi"})

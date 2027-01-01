@@ -1,6 +1,7 @@
 {
   "_not": "url: yalnızca resmî olarak doğrulanmış adresler. Boş (null) olanlar doldurulana kadar uygulamada 'Web sayfası yakında' gösterilir. Yeni adres eklerken tarayıcıda açılıp resmî sayfa olduğu doğrulanmalıdır. Kod (kod) değişmez; ad ve url değişebilir.",
   "fakulteler": [
+    {"kod": "genel", "ad": "Genel üniversite duyuruları", "url": null},
     {"kod": "dtcf", "ad": "Dil ve Tarih-Coğrafya Fakültesi", "url": null},
     {"kod": "dis-hekimligi", "ad": "Diş Hekimliği Fakültesi", "url": null},
     {"kod": "eczacilik", "ad": "Eczacılık Fakültesi", "url": null},

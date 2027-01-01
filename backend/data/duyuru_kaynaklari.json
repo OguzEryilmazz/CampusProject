@@ -1,0 +1,11 @@
+{
+  "_not": "Yeni duyuru bildirimi için izlenen siteler. Yalnızca robots.txt izin veren ve WordPress API'si açık olan izinli siteler eklenir. fakulte_kodu: data/fakulteler.json'daki kod; null ise 'genel' duyuru (kullanıcı 'genel' seçeneğini takip ediyorsa bildirilir).",
+  "kaynaklar": [
+    {"kod": "kurumsal-iletisim", "ad": "Kurumsal İletişim", "taban": "https://kurumsaliletisim.ankara.edu.tr", "fakulte_kodu": null},
+    {"kod": "ogrenci-dekanligi", "ad": "Öğrenci Dekanlığı", "taban": "https://ogrencidekanligi.ankara.edu.tr", "fakulte_kodu": null},
+    {"kod": "erasmus", "ad": "Erasmus", "taban": "https://www.erasmus.ankara.edu.tr", "fakulte_kodu": null},
+    {"kod": "yapay-zeka-muh", "ad": "Yapay Zekâ ve Veri Mühendisliği", "taban": "https://ai.eng.ankara.edu.tr", "fakulte_kodu": "muhendislik"},
+    {"kod": "yazilim-muh", "ad": "Yazılım Mühendisliği", "taban": "https://sw.eng.ankara.edu.tr", "fakulte_kodu": "muhendislik"},
+    {"kod": "bilgisayar-bilimleri", "ad": "Bilgisayar Bilimleri (Fen Fakültesi)", "taban": "https://csci.science.ankara.edu.tr", "fakulte_kodu": "fen"}
+  ]
+}

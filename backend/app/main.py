@@ -3,6 +3,7 @@ import logging
 import os
 import re
 import time
+from datetime import datetime, timedelta
 from collections import deque
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
@@ -29,6 +30,7 @@ from .rag.search import search as rag_search
 from .schemas import (DuyuruOut, ArrivalsOut, ChatIn, ChatOut, HealthOut, NotificationOut, ProfileOut, ScheduleItemOut,
                       SearchOut, StopOut, TokenOut)
 from .scheduler import TZ, safe_run
+from .duyuru_izleyici import guvenli_izle as duyuru_izle
 from .fakulteler import router_olustur as fakulte_router
 from .google import GoogleServisi, router_olustur as google_router
 from .taslaklar import router_olustur as taslak_router
@@ -101,6 +103,8 @@ async def _asil_lifespan(app):
         sched = AsyncIOScheduler(timezone=TZ)
         sched.add_job(safe_run, "interval", seconds=60, args=[db, ego, state["push"]],
                       max_instances=1, coalesce=True)
+        sched.add_job(duyuru_izle, "interval", minutes=15, args=[db, state["push"]], max_instances=1, coalesce=True,
+                      next_run_time=datetime.now(TZ) + timedelta(seconds=90))
         sched.start()
         state["scheduler"] = True
         log.info("Bildirim zamanlayıcısı başladı (60 sn aralık)")

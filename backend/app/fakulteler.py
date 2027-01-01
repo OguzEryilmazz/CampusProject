@@ -7,7 +7,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator
 
 DOSYA = Path(__file__).resolve().parent.parent / "data" / "fakulteler.json"
@@ -34,6 +34,15 @@ class FakulteOut(BaseModel):
     url: str | None = Field(None, description="Resmî web sayfası; null ise henüz tanımlı değil.")
     bolumler: list[BolumOut] = []
     takip: bool = Field(False, description="Kullanıcı bu fakülteyi takip ediyor mu (giriş yapılmışsa).")
+
+
+class DuyuruOut(BaseModel):
+    baslik: str
+    url: str
+    kaynak_ad: str
+    fakulte_kodu: str | None = None
+    tarih: str | None = None
+    eklendi: str
 
 
 class TakipIn(BaseModel):
@@ -66,5 +75,13 @@ def router_olustur(get_db, get_user) -> APIRouter:
     async def ayarla(body: TakipIn, user: dict = Depends(get_user)):
         await get_db().fakulteleri_ayarla(user["id"], body.fakulteler)
         return _cikti(set(body.fakulteler))
+
+    @r.get("/me/duyuru-akisi", response_model=list[DuyuruOut], summary="Takip ettiğim fakültelerin son duyuruları")
+    async def duyuru_akisi(limit: int = Query(30, ge=1, le=100), user: dict = Depends(get_user)):
+        """Takip ettiğin fakültelerin (ve 'genel' seçiliyse genel duyuruların) son duyuruları: başlık ve bağlantı.
+        Bağlantıyı uygulama harici tarayıcıda açar; duyuru içeriği sunucuda saklanmaz."""
+        db = get_db()
+        takip = await db.fakulteler_of(user["id"])
+        return await db.duyuru_akisi_of(takip, limit)
 
     return r
