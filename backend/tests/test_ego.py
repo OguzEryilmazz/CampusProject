@@ -84,3 +84,24 @@ async def test_bos_tablo_bos_isaretlenir():
     c = make_client(lambda req: httpx.Response(200, json={"table": [], "status": "TRUE"}))
     r = await c.arrivals("10000")
     assert r["bos"] is True and r["canli"] == []
+
+def test_parse_table_arac_konumunu_alir_plakayi_vermez():
+    satir = {"arac_no": "07-266", "plaka_no": "06 BG 1006", "lat": "39.782387", "lng": "32.81514", "hiz": "7",
+             "aci": "354", "konum_tarihi": "02.01.2027 12:36:42", "sure": "1 dk", "hat_no": "195-1",
+             "doluluk": {"densityLevel": "boş"}}
+    canli, _ = parse_table([satir])
+    v = canli[0]
+    assert v["konum"] == {"enlem": 39.782387, "boylam": 32.81514, "hiz_kmh": 7, "yon_derece": 354,
+                          "zaman": "02.01.2027 12:36:42"}
+    assert v["doluluk"] == "boş" and v["gecti"] is False
+    assert "06 BG" not in str(v)
+
+
+def test_parse_table_gecersiz_konum_ve_gecen_arac():
+    canli, _ = parse_table([
+        {"arac_no": "1", "lat": "0", "lng": "abc", "sure": "Geçti", "durum": "gecti", "hat_no": "182"},
+        {"arac_no": "2", "sure": "2 dk", "hat_no": "182"},
+    ])
+    por = {v["arac_no"]: v for v in canli}
+    assert por["1"]["konum"] is None and por["1"]["gecti"] is True
+    assert por["2"]["konum"] is None and por["2"]["doluluk"] is None

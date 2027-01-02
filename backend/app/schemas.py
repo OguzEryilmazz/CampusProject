@@ -5,6 +5,15 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+class AracKonum(BaseModel):
+    """Aracın EGO'dan gelen anlık konumu."""
+    enlem: float = Field(examples=[39.782387])
+    boylam: float = Field(examples=[32.81514])
+    hiz_kmh: int | None = None
+    yon_derece: int | None = Field(None, description="0=kuzey, saat yönünde.", examples=[354])
+    zaman: str | None = Field(None, description="EGO'nun konum zamanı (yerel saat).", examples=["02.01.2027 12:36:42"])
+
+
 class Vehicle(BaseModel):
     """Durağa yaklaşan canlı bir araç."""
     hat_no: str | None = Field(None, examples=["114-1"])
@@ -14,6 +23,9 @@ class Vehicle(BaseModel):
     geliyor: bool = Field(False, description="EGO 'Geliyor' diyorsa true.")
     sure_ham: str = Field("", description="EGO'nun verdiği ham süre metni.", examples=["9 dk"])
     detay: str = Field("", examples=["Körüklü, Engelli"])
+    gecti: bool = Field(False, description="Araç bu durağı geçti (dakika anlamsız).")
+    konum: AracKonum | None = Field(None, description="Aracın anlık konumu; EGO vermediyse null.")
+    doluluk: str | None = Field(None, description="EGO doluluk seviyesi (ör. boş); veri yoksa null.", examples=["boş"])
 
 
 class TarifeRow(BaseModel):

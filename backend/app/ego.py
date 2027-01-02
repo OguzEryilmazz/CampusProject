@@ -26,6 +26,35 @@ def parse_minutes(text):
     return int(m.group(1) or 0) * 60 + int(m.group(2) or 0)
 
 
+def _sayi(v, alt, ust):
+    try:
+        x = float(str(v).replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+    return x if alt <= x <= ust else None
+
+
+def parse_konum(r):
+    """Aracın konumu (Türkiye sınırları içindeyse), yoksa None. Plaka ve iç alanlar dışarı verilmez."""
+    enlem, boylam = _sayi(r.get("lat"), 35, 43), _sayi(r.get("lng"), 25, 46)
+    if enlem is None or boylam is None:
+        return None
+    hiz, aci = _sayi(r.get("hiz"), 0, 200), _sayi(r.get("aci"), 0, 360)
+    return {
+        "enlem": enlem,
+        "boylam": boylam,
+        "hiz_kmh": int(hiz) if hiz is not None else None,
+        "yon_derece": int(aci) if aci is not None else None,
+        "zaman": (r.get("konum_tarihi") or "")[:25] or None,
+    }
+
+
+def parse_doluluk(r):
+    d = r.get("doluluk")
+    seviye = d.get("densityLevel") if isinstance(d, dict) else None
+    return str(seviye)[:20] if seviye else None
+
+
 def parse_table(rows):
     """Ham 'table' satırlarını canlı araç ve tarife satırlarına ayırır."""
     canli, tarife = [], []
@@ -43,6 +72,9 @@ def parse_table(rows):
                 "geliyor": sure.strip().lower().rstrip(".!") == "geliyor",
                 "sure_ham": sure,
                 "detay": r.get("detay") or "",
+                "gecti": r.get("durum") == "gecti" or sure.lower() == "geçti",
+                "konum": parse_konum(r),
+                "doluluk": parse_doluluk(r),
             })
         else:
             saat = re.search(r"\b(\d{1,2}:\d{2})\b", sure)
