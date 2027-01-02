@@ -18,7 +18,9 @@ data = r.json()
 print("Üst düzey alanlar:", list(data.keys()))
 rows = data.get("table") or []
 print("Satır sayısı:", len(rows))
-for r_ in rows[:3]:
+canli = [x for x in rows if (x.get("arac_no") or "-") not in ("-", "")]
+print("Canlı araç satırı:", len(canli), "| tarife satırı:", len(rows) - len(canli))
+for r_ in (canli or rows)[:4]:
     print(json.dumps(r_, ensure_ascii=False))
 koord = re.compile(r"\b(3[5-9]|4[0-2])[.,]\d{3,}\b")  # Türkiye enlem/boylam benzeri sayılar
 boyl = re.compile(r"\b(2[6-9]|3\d|4[0-4])[.,]\d{3,}\b")
